@@ -200,9 +200,6 @@ body.spec .handwrap, body.spec .itemrow, body.spec #endTurn, body.spec #openShop
 }
 .panel { width: min(100%, 880px); max-height: 100%; overflow-y: auto; min-width: 0; box-shadow: 0 12px 40px color-mix(in srgb, var(--bg) 60%, black); }
 #draftPanel, #coinPanel, #fightPanel { z-index: 30; }
-/* Fondo de la fase de elección: ilustración con un velo oscuro y el panel translúcido encima */
-#draftPanel { background: linear-gradient(rgba(6, 10, 9, .12), rgba(6, 10, 9, .34)), url(fondos/draft.jpg) center / cover no-repeat, var(--bg); }
-#draftPanel .panel.draft { width: min(100%, 1060px); background: rgba(20, 30, 27, .58); background: color-mix(in srgb, var(--panel) 56%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-color: rgba(255, 255, 255, .14); }
 #lobbyPanel { z-index: 32; }
 .panel.lobby { width: min(100%, 560px); align-items: stretch; text-align: left; gap: 14px; }
 .panel.lobby h2 { text-align: center; }
@@ -251,7 +248,7 @@ body.spec .handwrap, body.spec .itemrow, body.spec #endTurn, body.spec #openShop
 .pick .tag.rival { color: var(--rival); border: 1px solid var(--rival); }
 .pick .tag.ban { color: #ff6b5e; border: 1px solid #ff6b5e; }
 .pick.sel { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
-.drafter { display: grid; grid-template-columns: minmax(250px, 405px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.drafter { display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .preview { display: flex; flex-direction: column; gap: 14px; align-items: stretch; position: sticky; top: 0; min-width: 0; }
 .prow { display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
 .pskills h4 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 600; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -853,85 +850,6 @@ body { padding-block: 8px 12px; }
 }
 body.lobbyon #chat, body.lobbyon #chatBtn { display: none !important; }
 
-
-/* Tablero ilustrado (pantallas anchas): las casillas se colocan sobre los huecos del dibujo de fondo.
-   --k es la escala (píxeles de pantalla por píxel del dibujo, que mide 1056 x 938). */
-:root { --k: .85; }
-.bgart { display: none; }
-body.art .app { max-width: 1100px; }
-body.art .board {
-  position: relative; display: block; padding: 0; gap: 0;
-  width: calc(var(--k) * 1056px); max-width: 100%; margin-inline: auto;
-  min-height: calc(var(--k) * 938px);
-  background: #14181b; border: 0; border-radius: 16px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
-}
-body.art .board::before, body.art .board::after { content: none; }
-body.art .board > .bgart { display: block; position: relative; height: calc(var(--k) * 840px); pointer-events: none; }
-body.art .board > .bgart::before {
-  content: ""; position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--k) * 938px);
-  background: url(fondos/tablero.jpg) 0 0 / 100% 100% no-repeat; border-radius: 16px 16px 0 0;
-}
-body.art .board.flip > .bgart::before { transform: scaleY(-1); }
-/* Cuando cae el Ancestro, la mitad del equipo que pierde desaparece del dibujo y se ven los trozos que salen despedidos */
-body.art .board[data-shat="rival"]:not(.flip) > .bgart::before { clip-path: inset(calc(var(--k) * 445px) 0 0 0); }
-body.art .board[data-shat="you"]:not(.flip) > .bgart::before { clip-path: inset(0 0 calc(var(--k) * 426px) 0); }
-body.art .board[data-shat="you"].flip > .bgart::before { clip-path: inset(0 0 calc(var(--k) * 493px) 0); }
-body.art .board[data-shat="rival"].flip > .bgart::before { clip-path: inset(calc(var(--k) * 512px) 0 0 0); }
-body.art .board > .bgart::after {
-  content: ""; position: absolute; left: 0; top: calc(var(--k) * 850px); width: 100%; height: calc(var(--k) * 88px);
-  background: linear-gradient(180deg, transparent, #14181b);
-}
-body.art .board > #rivalHand { position: absolute; left: calc(var(--k) * 430px); top: calc(var(--k) * 8px); width: calc(var(--k) * 196px); margin: 0; z-index: 3; }
-body.art .board > #rivalHand .back { width: calc(var(--k) * 30px); margin-left: calc(var(--k) * -10px); }
-body.art .board > .row, body.art .board > .fog {
-  position: absolute; left: calc(var(--k) * 210px); width: calc(var(--k) * 638px);
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: calc(var(--k) * 12px); align-items: start;
-  padding: 0; margin: 0; border: 0; background: none; border-radius: 10px; z-index: 2;
-}
-body.art .board > .row { z-index: 3; }
-body.art .board > #rivalFog { top: calc(var(--k) * 52px); }
-body.art .board > #rivalRow { top: calc(var(--k) * 193px); }
-body.art .board > #youRow { top: calc(var(--k) * 523px); }
-body.art .board > #youFog { top: calc(var(--k) * 700px); }
-body.art .board.flip > #rivalFog { top: calc(var(--k) * 761px); }
-body.art .board.flip > #rivalRow { top: calc(var(--k) * 583px); }
-body.art .board.flip > #youRow { top: calc(var(--k) * 253px); }
-body.art .board.flip > #youFog { top: calc(var(--k) * 113px); }
-body.art .row .slot { aspect-ratio: 118 / 162; }
-body.art .row .slc { position: relative; }
-body.art .row .pasrow { position: absolute; left: 0; right: 0; flex-wrap: wrap; gap: calc(var(--k) * 4px); }
-body.art .row .pasrow .pcm { width: calc(var(--k) * 46px); }
-/* Dire: sus pasivas van en el hueco que el dibujo deja entre su fila y el río */
-body.art .board:not(.flip) > #rivalRow .pasrow { top: 100%; margin-top: calc(var(--k) * 6px); }
-body.art .board.flip > #rivalRow .pasrow { bottom: 100%; margin-bottom: calc(var(--k) * 6px); }
-/* Radiant: ahí no queda hueco (la Niebla está pegada), así que las pasivas van sobre su propia carta, abajo a la derecha */
-body.art #youRow .pasrow { left: auto; right: 6%; bottom: 31%; width: auto; flex-wrap: nowrap; justify-content: flex-end; gap: calc(var(--k) * 3px); z-index: 6; }
-body.art #youRow .pasrow .pcm { width: calc(var(--k) * 32px); }
-body.art .fog .slot { aspect-ratio: 94 / 125; }
-body.art .fog .sl { width: 80%; justify-self: start; }
-body.art .fog .fogpas.R { margin-left: calc(var(--k) * -30px); }
-body.art .fogpas .pcm { width: calc(var(--k) * 52px); }
-body.art .fogmid { align-self: center; font-size: calc(var(--k) * 15px); color: #e6ecea; text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
-  background: radial-gradient(ellipse at 50% 50%, rgba(24, 32, 36, .78), rgba(24, 32, 36, 0) 72%); padding: calc(var(--k) * 8px) 0; }
-body.art .fogmid span { font-size: calc(var(--k) * 12.5px); color: #c3cfcc; }
-/* Casillas vacías: ya van dibujadas en el fondo */
-body.art .row .slot:not(.filled):not(.can-drop):not(.can-tgt):not(.can-equip):not(.att),
-body.art .fog .slot:not(.filled):not(.can-drop):not(.can-tgt):not(.can-equip):not(.att) {
-  background: transparent; border-color: transparent; box-shadow: none;
-}
-body.art .board > .river {
-  position: absolute; left: calc(var(--k) * 210px); top: calc(var(--k) * 452px); width: 640px; height: 54px; min-height: 0;
-  padding: 0; background: none; box-shadow: none; animation: none; transform: scale(var(--k)); transform-origin: 0 0; z-index: 4;
-}
-body.art .board.flip > .river { top: calc(var(--k) * 432px); }
-body.art .river .rstats { background: rgba(8, 12, 14, .74); border: 1px solid rgba(214, 177, 87, .3); border-radius: 8px; }
-body.art .board > .handwrap, body.art .board > .itemrow, body.art .board > .shands {
-  position: relative; z-index: 5; width: calc(var(--k) * 673px); max-width: 100%; margin-inline: auto;
-}
-body.art .board > .handwrap { background: rgba(7, 13, 13, .8); border: 1px solid rgba(214, 177, 87, .28); border-bottom: 0; border-radius: 12px 12px 0 0; backdrop-filter: blur(3px); }
-body.art .board > .itemrow { background: rgba(7, 13, 13, .8); border: 1px solid rgba(214, 177, 87, .28); border-top: 0; border-radius: 0 0 12px 12px; padding-inline: 8px; margin-bottom: 12px; }
-body.art.spec .board > .shands { margin-top: 0; }
 </style>
 
 <main class="app">
@@ -949,7 +867,6 @@ body.art.spec .board > .shands { margin-top: 0; }
   <div class="lanbar" id="lanbar" role="status" hidden></div>
 
   <section class="board" aria-label="Tablero">
-    <div class="bgart" aria-hidden="true"></div>
     <div class="backs" id="rivalHand" aria-label="Mano de Dire"></div>
     <div class="fog rival" id="rivalFog" aria-label="Niebla de Guerra de Dire"></div>
     <div class="row rival" id="rivalRow" aria-label="Fila de Dire"></div>
@@ -5825,12 +5742,6 @@ function buildShatter(side) {
     shard.className = 'shard';
     shard.style.clipPath = 'polygon(' + poly.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')';
     shard.style.background = 'linear-gradient(180deg, color-mix(in srgb, var(--panel) 88%, ' + tint + '), var(--panel))';
-    if (document.body.classList.contains('art') && !document.querySelector('.board').classList.contains('flip')) {
-      var brd = document.querySelector('.board').getBoundingClientRect(), kk = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1;
-      shard.style.background = 'url(fondos/tablero.jpg) no-repeat';
-      shard.style.backgroundSize = (1056 * kk) + 'px auto';
-      shard.style.backgroundPosition = (brd.left - L) + 'px ' + (brd.top - T) + 'px';
-    }
     els.forEach(function (e, n) {
       var cl = e.cloneNode(true);
       cl.removeAttribute('id');
@@ -6657,17 +6568,6 @@ document.getElementById('chatForm').addEventListener('submit', function (e) {
   chatSend(i.value); i.value = '';
 });
 document.getElementById('chatBtn').addEventListener('click', function () { chatToggle(!CHAT_OPEN); });
-
-/* Escala del tablero ilustrado: depende del ancho y del alto de la ventana. En pantallas estrechas se mantiene el diseño compacto. */
-function fitBoard() {
-  var W = window.innerWidth || 1000, H = window.innerHeight || 800;
-  var k = Math.max(.62, Math.min((W - 28) / 1056, (H - 72) / 960, .95));
-  document.documentElement.style.setProperty('--k', k.toFixed(4));
-  document.body.classList.toggle('art', W >= 761);
-}
-window.addEventListener('resize', fitBoard);
-fitBoard();
-
 document.getElementById('chatClose').addEventListener('click', function () { chatToggle(false); });
 document.getElementById('chatIn').addEventListener('keydown', function (e) { e.stopPropagation(); });
 function chatSync() { document.body.classList.toggle('lobbyon', !!LOBBY); }

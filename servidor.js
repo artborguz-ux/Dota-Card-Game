@@ -192,7 +192,7 @@ const server = http.createServer((req, res) => {
   /* Archivos de imágenes: solo dentro de las carpetas del juego */
   const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '');
   const file = path.join(ROOT, rel);
-  if (!/^(heroes|habilidades|tienda|moneda)\//.test(rel) || !file.startsWith(ROOT + path.sep)) { res.writeHead(404); res.end(); return; }
+  if (!/^(heroes|habilidades|tienda|moneda|fondos)\//.test(rel) || !file.startsWith(ROOT + path.sep)) { res.writeHead(404); res.end(); return; }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'max-age=3600' });
