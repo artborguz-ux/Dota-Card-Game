@@ -1,0 +1,10 @@
+{
+  "name": "dota-card-game",
+  "version": "1.0.0",
+  "description": "Dota Card Game - por BaxteR. Servidor de red local y online (sin dependencias).",
+  "private": true,
+  "main": "servidor.js",
+  "scripts": { "start": "node servidor.js" },
+  "engines": { "node": ">=18" },
+  "author": "BaxteR"
+}

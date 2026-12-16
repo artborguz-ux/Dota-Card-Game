@@ -1,0 +1,61 @@
+Dota Card Game - por BaxteR
+
+JUGAR ONLINE DESDE UNA PÁGINA WEB
+=========================================================
+
+El juego necesita un pequeño servidor (el archivo servidor.js) que pase los
+movimientos de un jugador al otro. Para jugar online hay que dejar ese servidor
+en un alojamiento web. Cada jugador solo necesita un navegador (ordenador o móvil).
+No hay nada que instalar y no necesita bases de datos ni dependencias.
+
+Cómo funcionan las salas
+------------------------
+Cada partida vive en una "sala" con un código. Los dos jugadores tienen que
+entrar con el MISMO código:
+  - El primero abre la página, pulsa "Jugar online" y comparte el enlace que
+    muestra el juego (termina en  ?sala=codigo). Dentro de la partida, la barra
+    de arriba lo repite mientras esperas al rival.
+  - El segundo abre ese enlace y pulsa "Jugar online".
+  - El primero en entrar juega con Radiant y el segundo con Dire. Quien entre
+    después en la misma sala mira como espectador.
+  - Puede haber muchas salas a la vez. Una sala vacía se borra sola tras 1 hora.
+La partida se guarda solo en la memoria del servidor: si el servidor se reinicia
+o se duerme, la partida en curso se pierde.
+
+OPCIÓN A: Render (tiene plan gratuito)
+--------------------------------------
+1. Crea una cuenta en https://render.com y otra en https://github.com
+2. En GitHub crea un repositorio nuevo y sube TODOS los archivos de esta carpeta
+   (servidor.js, index.html, package.json, render.yaml, Dockerfile y las carpetas
+   heroes, habilidades, tienda y moneda).
+3. En Render pulsa  New > Web Service  y elige ese repositorio.
+   Si te lo pide: Runtime = Node, Build Command = (vacío o  echo ok),
+   Start Command =  node servidor.js,  Instance type = Free.
+   (Con render.yaml Render lo rellena solo: puedes usar  New > Blueprint.)
+4. Cuando termine, Render te da una dirección tipo  https://dota-card-game.onrender.com
+   Esa es la página del juego. Ábrela, pulsa "Jugar online" y comparte el enlace.
+Nota: en los planes gratuitos el servidor suele dormirse tras un rato sin visitas
+y tarda un poco en despertar la primera vez. Revisa las condiciones actuales del plan.
+
+OPCIÓN B: Railway, Fly.io, Koyeb u otro alojamiento con Node.js o Docker
+-----------------------------------------------------------------------
+Sirve cualquiera que ejecute  node servidor.js  (o use el Dockerfile) y que
+permita conexiones largas (el juego usa Server-Sent Events). El servidor lee el
+puerto de la variable de entorno PORT y responde en  /healthz  para las
+comprobaciones de salud.
+
+OPCIÓN C: tu propio ordenador visible desde internet
+----------------------------------------------------
+  node servidor.js   y abrir ese puerto con un túnel (por ejemplo Cloudflare
+  Tunnel o ngrok). Funciona igual, pero solo mientras tu ordenador esté encendido.
+
+Comprobar que funciona
+----------------------
+Abre  https://TU-DIRECCION/healthz  y debe responder  ok.
+Luego abre la página en dos pestañas (o en dos dispositivos) con el mismo
+enlace de sala y pulsa "Jugar online" en las dos.
+
+Seguridad
+---------
+Cualquiera que conozca el código de la sala puede entrar. Usa un código largo
+si no quieres visitas. La página no pide contraseñas ni guarda datos personales.

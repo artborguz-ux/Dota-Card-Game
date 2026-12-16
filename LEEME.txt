@@ -1,0 +1,72 @@
+Dota Card Game - por BaxteR
+
+DOTA CARD GAME - versión de red local
+=========================================================
+
+Hace falta Node.js en UN solo ordenador (el que hace de servidor):
+  https://nodejs.org  (descarga la versión LTS e instálala con las opciones por defecto)
+El otro ordenador solo necesita un navegador.
+
+1. En el ordenador servidor, descomprime esta carpeta y arranca el servidor:
+   - Windows: doble clic en  Servidor Lan.bat
+   - Mac:     doble clic en  iniciar.command
+              (si macOS lo bloquea: clic derecho > Abrir)
+   - Linux:   ./iniciar.sh
+   - O desde una terminal dentro de la carpeta:  node servidor.js
+
+2. Se abrirá una ventana con las direcciones. Por ejemplo:
+     En este ordenador:   http://localhost:3000
+     En el otro ordenador: http://192.168.1.20:3000   (la tuya será distinta)
+
+3. Abre http://localhost:3000 en el servidor y, en el otro ordenador,
+   la dirección con números que muestra la ventana. Los dos tienen que estar
+   conectados a la misma red (mismo wifi o mismo cable).
+
+4. Al abrir la página aparece la pantalla de inicio. En los dos ordenadores
+   pulsa "Jugar en LAN" ("Jugar contra la IA" sirve para jugar solo).
+   El primero que pulsa LAN juega con Radiant, el segundo con Dire.
+   Cada jugador ve solo su mano y la pantalla del segundo está girada para que
+   su equipo quede siempre abajo. Solo se puede actuar en el propio turno.
+   Arriba, una etiqueta indica quién eres y si el rival está conectado.
+
+ORGANIZAR UNA PARTIDA COMO ANFITRIÓN (TÚ MIRAS, OTROS DOS JUEGAN)
+- Arranca el servidor en tu ordenador y ábrelo en tu navegador con http://localhost:3000
+  Pulsa "Ver como espectador": no ocupas asiento y ves la partida en directo
+  (el tablero, sin las manos de los jugadores).
+- Los dos jugadores abren la dirección con números que muestra la ventana
+  del servidor (por ejemplo http://192.168.1.20:3000) y pulsan "Jugar en LAN".
+  El primero que entra es Radiant y el segundo, Dire.
+- Importante: pulsa "Ver como espectador" en tu navegador y no "Jugar en LAN",
+  porque el primero que pulsa "Jugar en LAN" se queda con el asiento de Radiant.
+- Cualquier otra persona que abra la página con los dos asientos ocupados entra
+  automáticamente como espectadora. Puedes tener varios espectadores.
+- Los espectadores no pueden actuar ni empezar la partida. Si un jugador se
+  desconecta y vuelve, recupera su asiento; el espectador se ve en la etiqueta de arriba.
+
+Notas
+- Windows puede preguntar si permites que Node.js acceda a la red: pulsa
+  "Permitir" en redes privadas. Si el otro ordenador no conecta, suele ser el firewall.
+- Si recargas la página, la partida continúa donde estaba. Para empezar de cero,
+  pulsa "Reiniciar" en la página o cierra y vuelve a abrir el servidor.
+- Para usar otro puerto:  node servidor.js 4000
+- Las tipografías se descargan de internet si hay conexión; sin internet el
+  juego funciona igual con otra letra.
+- Es una partida entre amigos en red local: no está protegida contra trampas.
+- IMPORTANTE: los dos ordenadores deben usar la MISMA versión. Si actualizas el juego,
+  cierra el servidor viejo, usa la carpeta nueva y recarga la página en los dos ordenadores.
+- Si el servidor rechaza una acción porque llegó una versión más reciente de la partida,
+  el juego muestra un aviso: repite la acción.
+
+JUGAR DESDE EL CELULAR
+- Contra la IA: abre el enlace del juego en el navegador del móvil.
+- En LAN: el móvil debe estar en el mismo Wi-Fi que el servidor. Abre en su navegador la direccion http://192.168.x.x:3000 que muestra la ventana del servidor.
+- En el movil no hay raton: toca una carta de la mano para ver Activar/Ver o Jugar/Ver, y toca un heroe del tablero para ver Atacar/Mover/Ver.
+
+CHAT
+  El chat se abre con el botón "Chat" de la esquina inferior izquierda, en cualquier tamaño de pantalla.
+  Los dos jugadores y los espectadores se ven los mensajes en tiempo real.
+
+JUGAR ONLINE (desde una página web)
+  Mira el archivo LEEME-ONLINE.txt. En red local también puedes usar salas:
+  escribe un código en el campo "Sala" del inicio (o abre http://IP:3000/?sala=codigo)
+  si quieres varias partidas a la vez en el mismo servidor.
