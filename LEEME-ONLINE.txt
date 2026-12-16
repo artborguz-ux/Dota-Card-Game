@@ -28,6 +28,8 @@ OPCIÓN A: Render (tiene plan gratuito)
 2. En GitHub crea un repositorio nuevo y sube TODOS los archivos de esta carpeta
    (servidor.js, index.html, package.json, render.yaml, Dockerfile y las carpetas
    heroes, habilidades, tienda y moneda).
+   Al actualizar el juego, normalmente solo cambia index.html (y las imágenes
+   nuevas en su carpeta): sube solo lo que cambió y Render lo publica solo.
 3. En Render pulsa  New > Web Service  y elige ese repositorio.
    Si te lo pide: Runtime = Node, Build Command = (vacío o  echo ok),
    Start Command =  node servidor.js,  Instance type = Free.
