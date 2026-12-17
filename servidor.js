@@ -23,6 +23,7 @@ function newRoom() {
   return {
     players: { you: { cid: null, res: null }, rival: { cid: null, res: null } },
     specs: new Map(),   /* espectadores: ven la partida pero no juegan (cid -> respuesta) */
+    specNames: new Map(),   /* nombre de cada espectador (cid -> nombre) */
     state: null,
     rev: 0,   /* número de versión del estado: cada cambio aceptado lo sube en 1 */
     chatLog: [],   /* últimos mensajes del chat */
@@ -30,6 +31,10 @@ function newRoom() {
     seen: Date.now()
   };
 }
+/* Nombre opcional del jugador o espectador: sin caracteres de control ni de marcado, hasta 16 letras */
+function cleanName(v) { return String(v || '').replace(/[\u0000-\u001f<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+function namesOf(R) { return { you: R.players.you.name || '', rival: R.players.rival.name || '' }; }
+function sendNames(R) { const all = [R.players.you.res, R.players.rival.res].concat(Array.from(R.specs.values())); all.forEach((r) => { if (r) { try { sse(r, 'names', namesOf(R)); } catch (e) {} } }); }
 function cleanRoomName(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); }
 function roomFor(name) {
   const key = cleanRoomName(name);
@@ -103,17 +108,20 @@ const server = http.createServer((req, res) => {
       role = !players.you.res ? 'you' : (!players.rival.res ? 'rival' : null);
       if (role) players[role].cid = cid;
     }
+    const myName = cleanName(url.searchParams.get('name'));
     const spectator = !role;   /* con la partida llena, o por elección, se entra como espectador */
     if (role) {
       if (players[role].res) { try { players[role].res.end(); } catch (e) {} }
       players[role].res = res;
+      players[role].name = myName;
     } else {
+      R.specNames.set(cid, myName);
       if (specs.has(cid)) { try { specs.get(cid).end(); } catch (e) {} }
       specs.set(cid, res);
     }
-    sse(res, 'hello', { role, spectator, seats: seatInfo(R), chat: R.chatLog, state: R.state, rev: R.rev, peer: role ? !!players[other(role)].res : false, urls: lanUrls() });
+    sse(res, 'hello', { role, spectator, seats: seatInfo(R), names: namesOf(R), chat: R.chatLog, state: R.state, rev: R.rev, peer: role ? !!players[other(role)].res : false, urls: lanUrls() });
     if (role && players[other(role)].res) sse(players[other(role)].res, 'peer', { online: true });
-    if (role) sendSeats(R);
+    if (role) { sendSeats(R); sendNames(R); }
     const beat = setInterval(() => { try { res.write(': ping\n\n'); } catch (e) {} }, 15000);
     req.on('close', () => {
       clearInterval(beat);
@@ -122,7 +130,7 @@ const server = http.createServer((req, res) => {
         if (players[other(role)].res) sse(players[other(role)].res, 'peer', { online: false });
         sendSeats(R);
       }
-      if (spectator && specs.get(cid) === res) specs.delete(cid);
+      if (spectator && specs.get(cid) === res) { specs.delete(cid); R.specNames.delete(cid); }
     });
     return;
   }
@@ -141,7 +149,8 @@ const server = http.createServer((req, res) => {
         const now = Date.now();
         if (now - R.lastChat < 150) { res.writeHead(429); res.end(); return; }
         R.lastChat = now;
-        const m = { name: role === 'you' ? 'Radiant' : (role === 'rival' ? 'Dire' : 'Espectador'), role: role || 'spec', text, ts: now };
+        const nm = role ? players[role].name : (R.specNames.get(cid) || '');
+        const m = { name: role ? (nm || (role === 'you' ? 'Radiant' : 'Dire')) : (nm ? nm + ' (espectador)' : 'Espectador'), role: role || 'spec', text, ts: now };
         R.chatLog.push(m); if (R.chatLog.length > 60) R.chatLog.shift();
         [players.you.res, players.rival.res].concat(Array.from(specs.values())).forEach((r) => { if (r) { try { sse(r, 'chat', m); } catch (e) {} } });
         res.writeHead(200); res.end('{}');
