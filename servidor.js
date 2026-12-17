@@ -92,6 +92,21 @@ const server = http.createServer((req, res) => {
 
   if (url.pathname === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); return; }
 
+  if (url.pathname === '/delete' && req.method === 'POST') {
+    /* Eliminar sala: cualquier jugador o espectador de la sala la cierra para todos */
+    const key = cleanRoomName(url.searchParams.get('sala'));
+    const RD = rooms.get(key);
+    const dcid = url.searchParams.get('cid') || '';
+    if (!RD) { res.writeHead(404); res.end(); return; }
+    if (!roleOf(RD, dcid) && !RD.specs.has(dcid)) { res.writeHead(403); res.end(); return; }
+    const all = [RD.players.you.res, RD.players.rival.res].concat(Array.from(RD.specs.values()));
+    all.forEach((r) => { if (r) { try { sse(r, 'closed', {}); } catch (e) {} } });
+    setTimeout(() => { all.forEach((r) => { if (r) { try { r.end(); } catch (e) {} } }); }, 300);
+    rooms.delete(key);
+    res.writeHead(200); res.end('{}');
+    return;
+  }
+
   let R = null, players = null, specs = null;
   if (url.pathname === '/events' || url.pathname === '/chat' || url.pathname === '/send') {
     R = roomFor(url.searchParams.get('sala'));
