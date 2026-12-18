@@ -1225,7 +1225,7 @@ body.lobbyon #chat, body.lobbyon #chatBtn { display: none !important; }
 
 <script>
 /* Héroes definidos por el autor del juego (tabla de tres tandas de cinco). grp = tanda */
-var GAME_VERSION = '134';
+var GAME_VERSION = '136';
 var COIN_DELAY = (typeof location !== 'undefined' && /[?&]nodelay\b/.test(location.search || '')) ? 0 : 1000;   /* espera tras el último pick antes de lanzar la moneda */
 try { var gvEl = document.getElementById('gameVer'); if (gvEl) gvEl.textContent = 'Beta Final v.' + GAME_VERSION; } catch (e) {}
 var HEROES = [
@@ -1248,7 +1248,7 @@ var HEROES = [
   /* Pudge: todavía no se puede elegir (se ve en la elección con sus habilidades) */
   { id: 'pudge', name: 'Pudge', grp: 1, hp: 12, atk: 5, arm: 0, mr: 0, amp: 0, h: 95 },
   /* Rubick: tampoco se puede elegir todavía (estadísticas provisionales, a definir) */
-  { id: 'rubick', name: 'Rubick', soon: true, hidden: true, grp: 3, hp: 10, atk: 4, arm: 0, mr: 0, amp: 0, h: 140 }
+  { id: 'rubick', name: 'Rubick', grp: 3, hp: 10, atk: 4, arm: 0, mr: 0, amp: 0, h: 140 }
 ];
 
 function heroById(id) {
@@ -1273,6 +1273,7 @@ var ITEMS = [
   { id: 'crimson-guard', tier: 2, name: 'Crimson Guard', cost: 370, upg: { from: 'vanguard', cost: 200 }, icon: 'tienda/crimson-guard.png' },
   { id: 'caduceus', tier: 3, combo: true, showCombo: true, name: 'Caduceus', cost: 540, icon: 'tienda/caduceus.png' },
   { id: 'daedalus', tier: 3, name: 'Daedalus', cost: 520, upg: { from: 'crystalys', cost: 320 }, icon: 'tienda/daedalus.png' },
+  { id: 'consecrated-wraps', name: 'Consecrated Wraps', cost: 260, icon: 'tienda/consecrated-wraps.png' },
   { id: 'phylactery', tier: 2, name: 'Phylactery', cost: 260, icon: 'tienda/phylactery.png' },
   { id: 'orchid', tier: 3, name: 'Orchid Malevolence', cost: 330, icon: 'tienda/orchid.png' },
   { id: 'scythe-of-vyse', tier: 4, name: 'Scythe of Vyse', cost: 520, icon: 'tienda/scythe-of-vyse.png' },
@@ -1318,14 +1319,14 @@ var ITEMS = [
 /* Pasivas de objetos (además de sus atributos) */
 var ITEM_FX = {
   'aeon-disk': { name: 'Combo Breaker', text: 'Pasiva (1 vez por Team Fight): si el héroe equipado recibe daño que fuera a eliminarlo, se anula ese daño y queda con 1 de vida. Se disipan sus efectos negativos (aturdimientos, silencios, etc.) y queda inmune a todo daño, sin poder infligir daño a los enemigos, hasta el final de su siguiente turno.' },
-  'crystalys': { name: 'Filo de cristal', text: 'Pasiva: aumenta en 2 el ataque del héroe equipado.' },
+  'crystalys': { name: 'Filo de cristal', text: 'Pasiva: aumenta en 1 el ataque del héroe equipado.' },
   'force-staff': { name: 'Force Staff', text: 'Activo (pulsa el objeto equipado): elige a un héroe aliado o enemigo y lo mueve a cualquier casilla vacía del Campo de su propio tablero (no al FOG). Solo a una casilla vacía. Se puede usar una vez por Team Fight.' },
   'yasha-and-kaya': { name: 'Combinación', text: 'Coste: 420 de oro (valor de Yasha + Kaya). Se obtiene al juntar Yasha y Kaya: el equipo que tiene los dos los combina en este objeto. Bonificación pasiva: +2 de ataque y +2 de amplificación mágica.' },
   'sange-and-yasha': { name: 'Combinación', text: 'Coste: 420 de oro (valor de Sange + Yasha). Se obtiene al juntar Sange y Yasha: el equipo que tiene los dos los combina en este objeto. Bonificación pasiva: +2 de ataque y +2 de vida.' },
   'kaya-and-sange': { name: 'Combinación', text: 'Coste: 420 de oro (valor de Kaya + Sange). Se obtiene al juntar Kaya y Sange: el equipo que tiene los dos los combina en este objeto. Bonificación pasiva: +2 de amplificación mágica y +2 de vida.' },
   'vanguard': { name: 'Damage Block', text: 'Pasiva: cuando el héroe equipado recibe un ataque básico, tiene un 60% de probabilidad de absorber 1 de daño.' },
   'crimson-guard': { name: 'Aura de Escudo', text: 'Coste: 370 de oro. Solo se puede comprar si ya tienes Vanguard: pagas 200 de oro más y lo absorbe. Pasiva, Aura de Escudo: +1 de armadura a los héroes de las casillas adyacentes de tu Campo, incluido el héroe equipado. Pasiva, Damage Block: cuando el héroe equipado recibe un ataque básico, tiene un 60% de probabilidad de reducir ese daño en 1. Activo, Guard (1 vez por Team Fight, pulsa el objeto equipado): durante este turno, los héroes de las casillas adyacentes de tu Campo ganan +2 de armadura.' },
-  'daedalus': { name: 'Filo de cristal', text: 'Coste: 520 de oro. Solo se puede comprar si ya tienes Crystalys: pagas 320 de oro más y lo absorbe. Pasiva: aumenta en 4 el ataque del héroe equipado.' },
+  'daedalus': { name: 'Filo de cristal', text: 'Coste: 520 de oro. Solo se puede comprar si ya tienes Crystalys: pagas 320 de oro más y lo absorbe. Pasiva: aumenta en 3 el ataque del héroe equipado.' },
   'scythe-of-vyse': { name: 'Hex', text: 'Coste: 520 de oro. Bonificación pasiva: +2 de amplificación mágica. Activo (pulsa el objeto equipado, 1 vez por Team Fight): elige a 1 héroe enemigo del Campo. Queda convertido en pollo hasta el final de su siguiente turno y mientras tanto no puede atacar, moverse, lanzar habilidades ni usar objetos.' },
   'orchid': { name: 'Soul Burn', text: 'Coste: 330 de oro. Bonificación pasiva: +1 de ataque. Activo (pulsa el objeto equipado, 1 vez por Team Fight): elige a 1 héroe enemigo del Campo. Queda silenciado (no puede usar habilidades) hasta el inicio de tu próximo turno. Al terminar el efecto, recibe un daño adicional igual al 30% del daño total que haya sufrido mientras estaba silenciado.' },
   'bloodthorn': { name: 'Soul Burn', text: 'Coste: 660 de oro. Solo se puede comprar si ya tienes Orchid Malevolence: pagas 330 de oro más y lo absorbe. Bonificación pasiva: +2 de ataque. Activo (pulsa el objeto equipado, 1 vez por Team Fight): elige a 1 héroe enemigo del Campo. Queda silenciado (no puede lanzar habilidades) hasta el inicio de tu próximo turno. Durante el efecto, los ataques básicos contra él infligen +1 de daño adicional y no fallan nunca. Al terminar, recibe un daño adicional igual al 60% del daño total que haya sufrido mientras estaba afectado.' },
@@ -1393,14 +1394,16 @@ function costTxt(it) { return it.cost == null || (it.combo && !it.showCombo) ? '
 
 /* Bonificaciones pasivas de atributos que da cada objeto al equiparlo (los efectos pasivos y activos de las cartas aún no están en el juego) */
 var ITEM_STATS = {
-  'bracer': { hp: 1 }, 'null-talisman': { amp: 1 }, 'wraith-band': { atk: 1 }, 'vanguard': { hp: 1 }, 'crystalys': { atk: 2 }, 'force-staff': { hp: 1 },
-  'aeon-disk': {}, 'lotus-orb': {}, 'blade-mail': {}, 'soul-ring': {}, 'crimson-guard': { hp: 3 }, 'caduceus': { amp: 1, hp: 1 }, 'daedalus': { atk: 4 }, 'bloodthorn': { atk: 2 },
+  'bracer': { hp: 1 }, 'null-talisman': { amp: 1 }, 'wraith-band': { atk: 1 }, 'vanguard': { hp: 1 }, 'crystalys': { atk: 1 }, 'force-staff': { hp: 1 },
+  'aeon-disk': {}, 'lotus-orb': {}, 'blade-mail': {}, 'soul-ring': {}, 'crimson-guard': { hp: 3 }, 'caduceus': { amp: 1, hp: 1 }, 'daedalus': { atk: 3 }, 'bloodthorn': { atk: 2 },
   'phylactery': { amp: 1, hp: 1 }, 'scythe-of-vyse': { amp: 2 }, 'orchid': { atk: 1 }, 'boots': {}, 'yasha': { atk: 2 }, 'kaya': { amp: 2 }, 'yasha-and-kaya': { atk: 2, amp: 2 }, 'sange': { hp: 2 }, 'soul-booster': { hp: 3 }, 'butterfly': { atk: 3 }, 'black-king-bar': {}, 'skull-basher': {}, 'arcane-boots': {}, 'sange-and-yasha': { atk: 2, hp: 2 }, 'kaya-and-sange': { amp: 2, hp: 2 }
 };
 ITEM_STATS['shivas-guard'] = { arm: 2 };
+ITEM_STATS['consecrated-wraps'] = { mr: 1, hp: 1 };
 var STAT_LABEL = { hp: 'VID', atk: 'ATQ', arm: 'ARM', mr: 'RM', amp: 'AMP' };
 
 function bonusText(st) {
+  st = st || {};
   var a = [];
   ['hp', 'atk', 'arm', 'mr', 'amp'].forEach(function (k) { if (st[k]) a.push('+' + st[k] + ' ' + STAT_LABEL[k]); });
   return a.join(' ') || 'Sin atributos';
@@ -1511,8 +1514,8 @@ var SKILL_DEFS = {
     { name: 'Death Ward', img: 'habilidades/witch-doctor-death-ward.png', ult: true, fx: 'dward', text: 'Definitiva:\nObjetivo: 1 casilla enemiga dentro del alcance de ataque de Witch Doctor.\nEfecto: pone un tótem en la casilla. El tótem ataca esa casilla con 3 de daño físico al final de cada turno y rebota a la casilla enemiga adyacente infligiendo el mismo daño, con un máximo de 4 rebotes. Si rebota en una casilla sin héroe, el rebote se cancela.\nDuración: hasta el inicio de tu próximo turno.' },
   ],
   'crystal-maiden': [
-        { name: 'Crystal Nova', img: 'habilidades/crystal-maiden-crystal-nova.png', fx: 'cnova', text: 'Selecciona 2 espacios contiguos del tablero enemigo y les inflige 1 de daño mágico a los héroes que estén ahí.' },
-    { name: 'Frostbite', img: 'habilidades/crystal-maiden-frostbite.png', fx: 'fbite', text: 'Selecciona a una unidad enemiga. Queda congelada hasta el final del próximo turno: no puede atacar ni moverse (sí habilidades y objetos). Recibe 1 de daño mágico.' },
+        { name: 'Crystal Nova', img: 'habilidades/crystal-maiden-crystal-nova.png', fx: 'cnova', text: 'Tipo: Activa\nSelecciona 1 casilla del Campo enemigo. Tiene un 75% de afectar también a una casilla adyacente elegida al azar. Inflige 1 de daño mágico a los héroes que estén ahí.' },
+    { name: 'Frostbite', img: 'habilidades/crystal-maiden-frostbite.png', fx: 'fbite', text: 'Tipo: Activa\nSelecciona a una unidad enemiga. Queda congelada hasta el final del próximo turno: no puede atacar ni moverse (sí habilidades y objetos). Recibe 1 de daño mágico al final del turno.' },
     { name: 'Brilliance Aura', img: 'habilidades/crystal-maiden-brilliance-aura.png', fx: 'baura', text: 'Pasiva:\nAumenta en +1 la amplificación mágica de Crystal Maiden y de los héroes de las casillas adyacentes a ella. Si un héroe deja esa casilla pierde el bono y si entra gana el bono.\nSi está en el FOG, afecta a los 3 héroes adyacentes del Campo.' },
     { name: 'Freezing Field', img: 'habilidades/crystal-maiden-freezing-field.png', ult: true, fx: 'ffield', text: 'Definitiva:\nObjetivo: las 3 casillas dentro de la zona de ataque de Crystal Maiden.\nEfecto: causa 3 de daño mágico a las 3 casillas al final de cada turno.\nDuración: hasta el inicio de tu próximo turno.\nSi ataca, se mueve o usa otra habilidad, o si es aturdida, silenciada, atrapada, convertida en pollo o incapacitada, la canalización se cancela.' },
   ],
@@ -1580,16 +1583,16 @@ var SKILL_DEFS = {
   /* Pudge: no se puede elegir todavía; sus 4 habilidades quedan registradas (sin efecto) */
   pudge: [
     { name: 'Meat Hook', img: 'habilidades/pudge-meat-hook.png', fx: 'hook', kind: 'activa', text: 'Objetivo: 1 casilla enemiga con un héroe.\nSi la usa desde el Campo: mueve al héroe elegido (Campo o FOG) frente a Pudge y le causa 2 de daño puro. Si ya hay un héroe frente a Pudge, cambian de lugar; pero si el elegido está en el FOG y hay un héroe frente a Pudge, no cambian: el héroe de enfrente se mueve a una casilla libre del Campo al azar.\nSi la usa desde el FOG: mueve al héroe elegido (Campo o FOG) a la casilla vacía del Campo enemigo que elijas (no el FOG) y le causa 2 de daño puro.' },
-    { name: 'Rot', img: 'habilidades/pudge-rot.png', fx: 'rot', kind: 'activable', text: 'Pasiva activable:\nSe equipa a Pudge y se puede activar 1 vez por turno.\nAl activarla, al final de cada turno inflige 2 de daño mágico a los héroes enemigos de las 3 casillas adyacentes.\nDuración: hasta el inicio de tu próximo turno.' },
+    { name: 'Rot', img: 'habilidades/pudge-rot.png', fx: 'rot', kind: 'activable', text: 'Pasiva activable:\nSe equipa a Pudge y se puede activar 1 vez por turno.\nAl activarla, al final de cada turno inflige 2 de daño mágico a Pudge y a los héroes enemigos de las 3 casillas adyacentes.\nDuración: hasta el inicio de tu próximo turno.' },
     { name: 'Meat Shield', img: 'habilidades/pudge-flesh-heap.png', fx: 'mshield', kind: 'activa', text: 'Activa:\nOtorga a Pudge un buff que bloquea 3 de cualquier daño.\nDura hasta que no pueda bloquear más daño.' },
     { name: 'Dismember', img: 'habilidades/pudge-dismember.png', ult: true, fx: 'dismember', kind: 'canalizada', text: 'Definitiva:\nObjetivo: 1 héroe dentro del rango de ataque de Pudge.\nEfecto: el héroe queda inhabilitado y recibe 1 + el 20% de la vida máxima de Pudge como daño mágico al final de cada turno. Pudge se cura la cantidad de daño infligido.\nDuración: hasta el inicio de tu próximo turno.' }
   ],
   /* Rubick: no se puede elegir todavía; sus 4 habilidades quedan registradas (sin efecto) */
   rubick: [
-    { name: 'Telekinesis', img: 'habilidades/rubick-telekinesis.png' },
-    { name: 'Fade Bolt', img: 'habilidades/rubick-fade-bolt.png' },
-    { name: 'Arcane Supremacy', img: 'habilidades/rubick-arcane-supremacy.png' },
-    { name: 'Spell Steal', img: 'habilidades/rubick-spell-steal.png', ult: true }
+    { name: 'Telekinesis', img: 'habilidades/rubick-telekinesis.png', fx: 'tele', kind: 'activa', text: 'Tipo: Activa\nObjetivo: 1 héroe enemigo del Campo.\nMueve al héroe a otra casilla del Campo enemigo. Si hay un héroe en la casilla elegida, cambian de lugar y el héroe que estaba en esa casilla queda aturdido hasta el final del próximo turno.' },
+    { name: 'Fade Bolt', img: 'habilidades/rubick-fade-bolt.png', fx: 'fbolt', kind: 'activa', text: 'Tipo: Activa\nObjetivo: 1 héroe enemigo.\nLanza un rayo verde que tiene un 50% de afectar también a una casilla adyacente. Los héroes afectados reciben 2 de daño mágico y pierden 2 de ataque hasta el final del próximo turno.' },
+    { name: 'Arcane Supremacy', img: 'habilidades/rubick-arcane-supremacy.png', fx: 'asup', kind: 'pasiva', text: 'Tipo: Pasiva\nAumenta la amplificación mágica de Rubick en 2.' },
+    { name: 'Spell Steal', img: 'habilidades/rubick-spell-steal.png', ult: true, fx: 'sstealR', kind: 'activa', text: 'Definitiva (activa)\nObjetivo: 1 héroe enemigo del Campo.\nCopia la última carta de habilidad activa o canalizada (también definitivas) que haya usado el jugador de ese héroe y te la da a tu mano. Puedes usarla hasta el final de tu próximo turno: cuenta a Rubick como el héroe necesario. Si copia una definitiva, no cuenta como definitiva usada. Cuando se usa, desaparece y no va al descarte. Dura hasta el final de tu próximo turno; si es una definitiva, Rubick no puede usarla desde el FOG. Spell Steal sí se puede usar desde el FOG.' }
   ],
   /* Invoker: Quas, Wex y Exort van a la baraja (pasivas que le dan un buff sin efecto). Invoke no va a la baraja: se recibe aparte y no se descarta */
   invoker: [
@@ -1801,6 +1804,30 @@ function showHits() {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   (f.list || []).forEach(function (e) {
     var el = document.querySelector('[data-side="' + e.side + '"][data-slot="' + e.i + '"]');
+    if (e.k === 'burn') {
+      /* Elder Dragon Form: la imagen del héroe se quema desde el centro hasta los bordes y deja ver la del dragón */
+      var bpic = el ? el.querySelector('.art.pic') : null;
+      if (!bpic || !e.from) return;
+      var bov = document.createElement('div');
+      bov.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden';
+      bov.innerHTML = '<img src="' + e.from + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div class="bfire" style="position:absolute;inset:0"></div>';
+      bpic.appendChild(bov);
+      var bimg = bov.firstChild, bf = bov.lastChild, bt0 = performance.now(), BD = 1500;
+      var bstep = function (now) {
+        var p = Math.min(1, (now - bt0) / BD), r = p * 78;
+        var m = 'radial-gradient(circle at 50% 50%, transparent ' + r + '%, #000 ' + (r + 7) + '%)';
+        bimg.style.webkitMaskImage = m; bimg.style.maskImage = m;
+        bimg.style.filter = 'sepia(1) saturate(4) hue-rotate(-25deg) brightness(' + (1 + p * .5) + ')';
+        var fm = 'radial-gradient(circle at 50% 50%, transparent ' + Math.max(0, r - 1) + '%, #000 ' + (r + 2) + '%, #000 ' + (r + 9) + '%, transparent ' + (r + 14) + '%)';
+        bf.style.webkitMaskImage = fm; bf.style.maskImage = fm;
+        bf.style.background = 'radial-gradient(circle at 50% 50%, rgba(255,240,150,.95), rgba(255,120,20,.95) 45%, rgba(190,30,0,.9) 100%)';
+        bf.style.mixBlendMode = 'screen';
+        if (p < 1) requestAnimationFrame(bstep); else bov.remove();
+      };
+      requestAnimationFrame(bstep);
+      if (el.animate) el.animate([{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(1.08)', filter: 'brightness(1.4)', offset: .5 }, { transform: 'scale(1)', filter: 'none' }], { duration: 1500 });
+      return;
+    }
     if (e.k === 'meteor') {
       /* Chaos Meteor: una bola de fuego cae sobre la casilla */
       if (!el) return;
@@ -1832,11 +1859,23 @@ function showHits() {
       cff.style.left = (cfa.left + cfa.width / 2) + 'px'; cff.style.top = (cfa.top + cfa.height / 2) + 'px';
       document.body.appendChild(cff);
       var cfx = (cfb.left + cfb.width / 2) - (cfa.left + cfa.width / 2), cfy = (cfb.top + cfb.height / 2) - (cfa.top + cfa.height / 2);
+      /* la carta se queda en su sitio y la consume un fuego azul */
+      cff.style.position = 'fixed'; cff.style.overflow = 'visible';
+      var cfl = document.createElement('i');
+      cfl.style.cssText = 'position:absolute;left:-14%;right:-14%;bottom:-14%;top:-8%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 100%, rgba(190,235,255,.98), rgba(70,150,255,.85) 38%, rgba(30,60,255,.55) 62%, transparent 80%);border-radius:50% 50% 40% 40%;opacity:0';
+      cff.appendChild(cfl);
+      if (cfl.animate) cfl.animate([
+        { opacity: 0, transform: 'translateY(30%) scaleY(.5)' },
+        { opacity: 1, transform: 'translateY(0) scaleY(1)', offset: .35 },
+        { opacity: .95, transform: 'translateY(-14%) scaleY(1.25)', offset: .7 },
+        { opacity: 0, transform: 'translateY(-34%) scaleY(1.5)' }
+      ], { duration: 1100, delay: e.d || 0, easing: 'ease-in-out', fill: 'both' });
       var cfn = cff.animate([
-        { transform: 'translate(-50%, -50%) scale(1.2) rotate(0deg)', opacity: 1, filter: 'drop-shadow(0 0 10px rgba(168, 85, 247, .95))' },
-        { transform: 'translate(-50%, -50%) scale(1.3) rotate(-6deg)', opacity: 1, offset: .25, filter: 'drop-shadow(0 0 12px rgba(168, 85, 247, .95))' },
-        { transform: 'translate(calc(-50% + ' + cfx + 'px), calc(-50% + ' + cfy + 'px)) scale(.3) rotate(24deg)', opacity: .2, filter: 'drop-shadow(0 0 4px rgba(168, 85, 247, .5))' }
-      ], { duration: 950, delay: e.d || 0, easing: 'ease-in', fill: 'both' });
+        { transform: 'translate(-50%, -50%) scale(1.15)', opacity: 1, filter: 'drop-shadow(0 0 8px rgba(80,160,255,.9))' },
+        { transform: 'translate(-50%, -52%) scale(1.15)', opacity: 1, filter: 'sepia(1) saturate(5) hue-rotate(165deg) brightness(1.3) drop-shadow(0 0 14px rgba(80,160,255,1))', offset: .4 },
+        { transform: 'translate(-50%, -62%) scale(.9)', opacity: .5, filter: 'sepia(1) saturate(6) hue-rotate(165deg) brightness(2) blur(1px) drop-shadow(0 0 18px rgba(120,200,255,1))', offset: .75 },
+        { transform: 'translate(-50%, -72%) scale(.7)', opacity: 0, filter: 'brightness(3) blur(4px)' }
+      ], { duration: 1100, delay: e.d || 0, easing: 'ease-in-out', fill: 'both' });
       cfn.onfinish = function () { cff.remove(); };
       cfn.oncancel = function () { cff.remove(); };
       return;
@@ -2011,7 +2050,7 @@ function showHits() {
         return;
       }
       /* rayo en zigzag (rojo, o azul para Laguna Blade): 3 versiones del trazo que parpadean */
-      var BL = e.col === 'blue' ? { g: '#2aa8ff', m: '#6fd6ff', c: '#eaffff', rgb: '60, 180, 255', hue: 'hue-rotate(150deg)' } : { g: '#ff1f1f', m: '#ff3b3b', c: '#ffe0e0', rgb: '255, 40, 40', hue: 'hue-rotate(-14deg)' };
+      var BL = e.col === 'green' ? { g: '#22c55e', m: '#6fe28f', c: '#eaffef', rgb: '60, 220, 110', hue: 'hue-rotate(80deg)' } : e.col === 'blue' ? { g: '#2aa8ff', m: '#6fd6ff', c: '#eaffff', rgb: '60, 180, 255', hue: 'hue-rotate(150deg)' } : { g: '#ff1f1f', m: '#ff3b3b', c: '#ffe0e0', rgb: '255, 40, 40', hue: 'hue-rotate(-14deg)' };
       var bn = Math.max(6, Math.round(dl2 / 26));
       var variant = function () {
         var out = '', n2;
@@ -2237,7 +2276,7 @@ function showHits() {
 }
 
 /* ---------- Brillo al apuntar: pares, tríos y cartas de área ---------- */
-var HOVER_SPAN = { cmeteor: 'pair', emp: 'pair', cnova: 'pair', void: 'adj', frostblast: 'adj' };
+var HOVER_SPAN = { cmeteor: 'pair', emp: 'pair', cnova: 'adj', void: 'adj', frostblast: 'adj' };
 var AREA_FOES = { dblast: 1, icewall: 1, overgrowth: 1, bfury: 1, call: 1, ffield: 1, dward: 1, mshot: 1 };
 var AREA_ALLY = { warcry: 'buff', baura: 'buff', vrest: 'vr', hward: 'vr' };
 
@@ -3016,6 +3055,7 @@ function stripHTML(who, name, lives, gold, ults) {
 }
 
 function render() {
+  purgeStolen();
   ['you', 'rival'].forEach(function (sd) { S[sd].forEach(sbSync); });
   syncAura();
   syncCG();
@@ -3297,7 +3337,10 @@ function chanTicks(hhits, hdead) {
       if (h.rotn > 0) {
         h.rotn--;
         if (!(h.rotn > 0)) { delete h.rotn; if (h.fxl) delete h.fxl.rotn; }
-        var rp = [];
+        var rp = [], rself = magicDmg(2, h);
+        h.hp -= rself;
+        hhits.push({ k: 'hit', side: sd, i: ix, d: 150 });
+        if (h.hp <= 0) { msg += ' Rot: ' + h.name + ' recibe ' + rself + ' de daño mágico de su propia aura.' + applyDeath(sd, h, foeS); hdead.push({ side: sd, idx: ix, h: h }); return; }
         ffFoes(sd, ix).forEach(function (j) {
           var RV = S[foeS][j];
           if (!RV || RV.dying) return;
@@ -3307,7 +3350,7 @@ function chanTicks(hhits, hdead) {
           rp.push(RV.name + ' ' + rd + (RV.hp > 0 ? ' (le quedan ' + RV.hp + ')' : ''));
           if (RV.hp <= 0) { rp[rp.length - 1] += '.' + applyDeath(foeS, RV, sd).trim(); hdead.push({ side: foeS, idx: j, h: RV }); }
         });
-        msg += ' Rot de ' + h.name + ': 2' + (h.amp ? ' + ' + h.amp + ' de amplificación' : '') + ' de daño mágico - res. mágica de cada uno: ' + (rp.length ? rp.join(', ') : 'no hay héroes enemigos en las 3 casillas adyacentes') + '.';
+        msg += ' Rot de ' + h.name + ': él mismo recibe ' + rself + ' de daño mágico; 2' + (h.amp ? ' + ' + h.amp + ' de amplificación' : '') + ' de daño mágico a los enemigos - res. mágica de cada uno: ' + (rp.length ? rp.join(', ') : 'no hay héroes enemigos en las 3 casillas adyacentes') + '.';
       }
       if (h.dying || !(h.chn > 0)) return;
       var k = h.chk || 'ffield', ct = h.cht || {};
@@ -3419,7 +3462,7 @@ function breakChannels() {
   if (msg) { markDirty(); setStatus((S.msg || '') + msg); }
 }
 
-function isPassive(c) { return c.fx === 'cleave' || c.fx === 'helix' || c.fx === 'manabreak' || c.fx === 'reinc' || c.fx === 'wyrm' || c.fx === 'immat' || c.fx === 'coup' || c.fx === 'fsoul' || c.fx === 'mstrike' || c.fx === 'bdance' || c.fx === 'cskin' || c.fx === 'mark' || c.fx === 'quas' || c.fx === 'wex' || c.fx === 'exort' || c.fx === 'baura' || c.fx === 'rot'; }
+function isPassive(c) { return c.fx === 'cleave' || c.fx === 'helix' || c.fx === 'manabreak' || c.fx === 'reinc' || c.fx === 'wyrm' || c.fx === 'immat' || c.fx === 'coup' || c.fx === 'fsoul' || c.fx === 'mstrike' || c.fx === 'bdance' || c.fx === 'cskin' || c.fx === 'mark' || c.fx === 'quas' || c.fx === 'wex' || c.fx === 'exort' || c.fx === 'baura' || c.fx === 'rot' || c.fx === 'asup'; }
 
 function hasPas(h, fx) { return !!h && (fx === 'reinc' || !(h.pblk > 0)) && (h.passives || []).some(function (c) { return c.fx === fx; }); }
 
@@ -3542,9 +3585,13 @@ var ULT_MAX = 3, ULT_TURN = 1;   /* 3 por Team Fight y 1 por turno */
 function ultsOf(side) { S.ults = S.ults || { you: [], rival: [] }; return S.ults[side]; }
 function ultTurnOf(side) { S.ultTurn = S.ultTurn || { you: 0, rival: 0 }; return S.ultTurn[side] || 0; }
 function ultBlock(c, side) {
+  if (c && c.stolen && c.wasUlt) {
+    var sh = c.hid ? boardHero(side, c.hid) : null;
+    return sh && S[side].indexOf(sh) >= FOG ? sh.name + ' está en el FOG y no puede usar una definitiva copiada con Spell Steal.' : '';
+  }
   if (!c || !c.ult) return '';
   var uh = c.hid ? boardHero(side, c.hid) : null;
-  if (uh && S[side].indexOf(uh) >= FOG) return uh.name + ' está en el FOG y no puede usar su definitiva.';
+  if (uh && S[side].indexOf(uh) >= FOG && c.fx !== 'sstealR') return uh.name + ' está en el FOG y no puede usar su definitiva.';
   var u = ultsOf(side);
   if (u.indexOf(c.id) >= 0 && c.fx !== 'cull') return skillName(c) + ' ya se usó en esta Team Fight y las definitivas no se repiten.';
   if (u.length >= ULT_MAX) return TEAM[side] + ' ya usó ' + ULT_MAX + ' definitivas en esta Team Fight.';
@@ -3554,6 +3601,8 @@ function ultBlock(c, side) {
 
 function announce(c, side) {
   c.used = true;   /* si vuelve a salir de la baraja, no se podrá jugar ese turno */
+  if (c && !isPassive(c) && c.kind !== 'activable' && c.kind !== 'ataque' && c.fx !== 'invoke' && c.fx !== 'sstealR' && c.fx) { S.lastSk = S.lastSk || { you: null, rival: null }; S.lastSk[side] = c; }
+  purgeStolen();
   S.fx = { n: Date.now(), card: c, side: side };
   var uh = c && c.hid ? boardHero(side, c.hid) : null;
   if (uh) uh.used = (uh.used || 0) + 1;
@@ -3580,6 +3629,11 @@ function tgtValid(side, i) {
   if (S[side][i] && hasTor(S[side][i])) return false;   /* Tornado (inhabilitado): no puede ser objetivo */
   if (S[side][i] && side !== vs() && invisible(S[side][i]) && !ZONE_PICK_FX[S.tgt.fx]) return false;   /* invisible: no se puede seleccionar con habilidades ni objetos; las que afectan a la casilla sí lo alcanzan */
   if (S.tgt.fx === 'urn') { var uT = S[side][i]; return !!uT && !uT.dying && (side === vs() || i < FOG); }   /* Urn of Shadows: enemigo del Campo o cualquier aliado (incluido el portador) */
+  if (S.tgt.fx === 'tele') {
+    if (!S.tgt.first) return side !== vs() && i < FOG && !!S[side][i] && !S[side][i].dying;
+    return side === S.tgt.first.side && i < FOG && i !== S.tgt.first.i;
+  }
+  if (S.tgt.fx === 'fbolt' || S.tgt.fx === 'sstealR') return side !== vs() && i < FOG && !!S[side][i] && !S[side][i].dying;
   if (S.tgt.fx === 'scythe' || S.tgt.fx === 'orchid') return side !== vs() && i < FOG && !!S[side][i] && !S[side][i].dying;
   if (S.tgt.fx === 'fstaff') {
     if (!S.tgt.first) return !!S[side][i] && !S[side][i].dying && (side === vs() || i < FOG);
@@ -3592,8 +3646,8 @@ function tgtValid(side, i) {
   if (S.tgt.fx === 'icewall') return side !== vs() && i < FOG;
   if (S.tgt.fx === 'alac') return side === vs() && !!S[side][i] && !S[side][i].dying;
   if (S.tgt.fx === 'forge') return side !== vs() && i < FOG && !!S[side][i] && !S[side][i].dying;
-  if (S.tgt.fx === 'ntox' || S.tgt.fx === 'tornado') return side !== vs() && i < FOG;   /* una sola casilla (con o sin héroe; el tornado afecta a un héroe) */
-  if (S.tgt.fx === 'emp' || S.tgt.fx === 'dblast' || S.tgt.fx === 'cmeteor' || S.tgt.fx === 'cnova') {
+  if (S.tgt.fx === 'ntox' || S.tgt.fx === 'tornado' || S.tgt.fx === 'cnova') return side !== vs() && i < FOG;   /* una sola casilla (con o sin héroe; el tornado afecta a un héroe) */
+  if (S.tgt.fx === 'emp' || S.tgt.fx === 'dblast' || S.tgt.fx === 'cmeteor') {
     if (side === vs() || i >= FOG) return false;
     var fz = S.tgt.first;
     return !fz || i === fz.i || Math.abs(i - fz.i) === 1;
@@ -3656,7 +3710,10 @@ var TGT_HELP = {
   dagger: 'elige 1 héroe enemigo en el Campo (resaltados).',
   cask: 'elige 1 héroe enemigo en el Campo (resaltados); rebotará 2 veces en héroes adyacentes.',
   maledict: 'elige 1 casilla enemiga del Campo con héroe (resaltada): el 50% del daño que reciba este turno se le aplicará como daño mágico al final del turno. Con un 25% de probabilidad se expande a una casilla adyacente al azar.',
-  cnova: 'elige la primera casilla enemiga (casillas resaltadas, con o sin héroe); después elegirás una casilla adyacente, o pulsa otra vez sobre la misma para que se elija la vecina. Cada héroe que esté ahí recibe 2 de daño mágico.',
+  tele: 'elige 1 héroe enemigo del Campo; después elige la casilla del Campo enemigo adonde moverlo (si hay un héroe, cambian de lugar y ese héroe queda aturdido hasta el final del próximo turno).',
+  fbolt: 'elige 1 héroe enemigo del Campo (resaltados). 50% de afectar también a una casilla adyacente: 2 de daño mágico y -2 de ataque hasta el final del próximo turno.',
+  sstealR: 'elige 1 héroe enemigo del Campo (resaltados): copias su última habilidad activa o canalizada usada y la recibes en la mano para usarla este turno.',
+  cnova: 'elige 1 casilla del Campo enemigo (resaltadas, con o sin héroe). Tiene un 75% de afectar también a una casilla adyacente al azar. Cada héroe que esté ahí recibe 1 de daño mágico.',
   fbite: 'elige 1 héroe enemigo en el Campo (resaltados).',
   larmor: 'elige 1 héroe aliado, o al propio Treant, que reducirá el daño que reciba (resaltados).',
   fshield: 'elige 1 héroe aliado, o al propio lanzador, que recibirá la armadura (resaltados).',
@@ -3753,7 +3810,7 @@ function dispose(x) {
 /* Desvío: estas habilidades eligen una casilla y tienen un 25 % de caer en una casilla adyacente al azar (con ?nodev se desactiva, solo para las pruebas) */
 var DEV_CHANCE = (typeof location !== 'undefined' && /[?&]nodev\b/.test(location.search || '')) ? 0 : 0.25;
 var DEV_HERO = { breathe: 1, spike: 1, lsa: 1, dslave: 1, gust: 1, ntox: 1 };
-var DEV_ZONE = { emp: 1, tornado: 1, cmeteor: 1, cnova: 1 };
+var DEV_ZONE = { emp: 1, tornado: 1, cmeteor: 1 };
 function devAdj(side, i) {
   var c = [];
   [i - 1, i + 1].forEach(function (j) { if (j >= 0 && j < FOG && S[side][j] && !S[side][j].dying && tgtValid(side, j)) c.push(j); });
@@ -3789,6 +3846,9 @@ function resolveTarget(side, i) {
   else if (fx === 'cask') resolveCask(side, i);
   else if (fx === 'dagger') resolveDagger(side, i);
   else if (fx === 'maledict') resolveMaledict(side, i);
+  else if (fx === 'tele') telePick(side, i);
+  else if (fx === 'fbolt') resolveFBolt(side, i);
+  else if (fx === 'sstealR') resolveSSteal(side, i);
   else if (fx === 'fbite') resolveFBite(side, i);
   else if (fx === 'chain') resolveChain(side, i);
   else if (fx === 'frostblast') resolveFrostBlast(side, i);
@@ -4239,6 +4299,12 @@ function zonePick(side, i) {
     return;
   }
   if (t.fx === 'tornado') { resolveZone(side, [i]); return; }
+  if (t.fx === 'cnova') {
+    var nz = [i], nops = [i - 1, i + 1].filter(function (j) { return j >= 0 && j < FOG; });
+    if (nops.length && RNG() < 0.75) nz.push(nops[Math.floor(RNG() * nops.length)]);
+    resolveZone(side, nz);
+    return;
+  }
   if (!t.first) {
     t.first = { side: side, i: i };
     setStatus(t.name + ': primera casilla ' + (i + 1) + '. Elige una casilla adyacente (resaltada), o pulsa otra vez sobre la misma para que se elija la vecina.');
@@ -4263,7 +4329,7 @@ function resolveZone(side, zones) {
       if (ok2) { var old = zones.map(function (z) { return z + 1; }).join(', '); zones = zones.map(function (z) { return z + opts[oq]; }); devZ = '¡Se desvía! El hechizo no cae en ' + (zones.length > 1 ? 'las casillas ' : 'la casilla ') + old + ', sino en ' + (zones.length > 1 ? 'las ' : 'la ') + zones.map(function (z) { return z + 1; }).join(', ') + '. '; break; }
     }
   }
-  if (zones.length < (c.fx === 'icewall' || c.fx === 'dblast' || c.fx === 'tornado' ? 1 : 2)) { S.tgt = null; render(); return; }
+  if (zones.length < (c.fx === 'icewall' || c.fx === 'dblast' || c.fx === 'tornado' || c.fx === 'cnova' ? 1 : 2)) { S.tgt = null; render(); return; }
   S.tgt = null;
   k.hand.splice(t.n, 1);
   if (!c.hidden) k.discard.push(c);
@@ -4562,23 +4628,122 @@ function resolveFBite(side, i) {
   var r = reflectCtx(x, side, i); side = r.side; i = r.i;
   S.tgt = null;
   dispose(x);
-  var dmg = magicDmg(1 + (x.H.amp || 0), x.T), dead = [], hl = [];
-  var px = phylExtra(x.H, x.T, 2); dmg += px;
-  x.T.hp -= dmg;
-  var msg = reflTxt(x) + 'Frostbite sobre ' + x.T.name + ': 1' + (x.H.amp ? ' + ' + x.H.amp + ' de amplificación' : '') + ' - ' + (x.T.mr || 0) + ' de res. mágica = ' + dmg + ' de daño mágico.';
-  if (px) { msg += phylTxt(px); hl.push({ k: 'ibump', side: x.me, i: S[x.me].indexOf(x.H), item: PHYL_ID, d: 0 }); }
-  if (x.T.hp <= 0) {
-    msg += applyDeath(side, x.T, x.me);
-    dead.push({ side: side, idx: i, h: x.T });
-  } else {
-    addMod(x.T, 'frz', 0, 2, { name: 'Frostbite', img: x.c.img, good: false, desc: 'Congelado: no puede atacar ni moverse hasta el final del próximo turno. Sí puede usar habilidades y objetos.', by: x.H.name });
-    msg += ' Le quedan ' + x.T.hp + ' de vida y queda congelado: no puede atacar ni moverse hasta el final del próximo turno (sí objetos).';
-    hl.push({ k: 'hit', side: side, i: i, d: x.refl ? 300 : 0 });
-  }
+  var dead = [], hl = [];
+  var msg = reflTxt(x) + 'Frostbite sobre ' + x.T.name + ':';
+  addMod(x.T, 'frz', 0, 2, { name: 'Frostbite', img: x.c.img, good: false, desc: 'Congelado: no puede atacar ni moverse hasta el final del próximo turno. Sí puede usar habilidades y objetos. Recibe 1 de daño mágico al final de este turno.', by: x.H.name });
+  addDot(x.T, { key: 'fbite', name: 'Frostbite', img: x.c.img, base: 1, amp: x.H.amp || 0, t: 1, by: x.H.name, bySide: x.me, desc: 'Recibe 1 de daño mágico al final de este turno.' });
+  msg += ' queda congelado: no puede atacar ni moverse hasta el final del próximo turno (sí habilidades y objetos) y recibirá 1' + (x.H.amp ? ' + ' + x.H.amp + ' de amplificación' : '') + ' de daño mágico al final de este turno.';
+  hl.push({ k: 'jump', side: side, i: i, d: x.refl ? 300 : 0 });
   markDirty();
   setHits(hl, x);
   setStatus(msg);
   settleDeaths(dead, x.me, side);
+  render();
+}
+
+/* ---------- Rubick ---------- */
+function stealable(foe) { var l = (S.lastSk || {})[foe]; return !!l; }
+function purgeStolen() {
+  if (!S || !S.skills) return;
+  ['you', 'rival'].forEach(function (sd) {
+    var k = S.skills[sd];
+    if (k && k.discard && k.discard.some(function (q) { return q.stolen; })) k.discard = k.discard.filter(function (q) { return !q.stolen; });
+  });
+}
+function telePick(side, i) {
+  var t = S.tgt, me = vs();
+  if (!t.first) {
+    t.first = { side: side, i: i };
+    setStatus('Telekinesis: ' + S[side][i].name + ' será movido. Elige la casilla del Campo enemigo adonde llevarlo (resaltadas); si hay un héroe, cambian de lugar y ese queda aturdido.');
+    render();
+    return;
+  }
+  var k = S.skills[me], c = k.hand[t.n], H = c ? boardHero(me, c.hid) : null, from = t.first.i, row = t.first.side, A = S[row][from];
+  if (!c || c.fading || !H || !A || A.dying || skillUsable(c) === false) { S.tgt = null; render(); return; }
+  S.tgt = null;
+  var x = { me: me, ame: me, k: k, t: t, c: c, H: H, T: A, foe: row, refl: false };
+  dispose(x);
+  var msg = '', hl = [];
+  var tRow = row, tFrom = from, tTo = i, mover = A;
+  if (A.cs > 0) {   /* Counterspell / Lotus Orb: el efecto se anula y se aplica contra el lanzador */
+    var hi = S[me].indexOf(H);
+    msg = '¡' + csName(A) + '! ' + A.name + ' anula Telekinesis y la aplica contra ' + H.name + '. ';
+    hl.push({ k: 'shield', side: row, i: from, d: 0 });
+    if (hi < 0 || hi >= FOG) { markDirty(); S.hitfx = { n: Date.now(), list: hl }; setStatus(msg + H.name + ' está en el FOG: no pasa nada.'); render(); return; }
+    tRow = me; tFrom = hi; tTo = Math.min(FOG - 1, i); mover = H;
+    if (tTo === tFrom) tTo = tFrom === 0 ? 1 : tFrom - 1;
+  }
+  var B = S[tRow][tTo];
+  S[tRow][tTo] = mover; S[tRow][tFrom] = B || null;
+  cancelChan(mover);
+  msg += 'Telekinesis: ' + mover.name + ' se mueve de la casilla ' + (tFrom + 1) + ' a la ' + (tTo + 1) + ' del Campo de ' + TEAM[tRow] + '.';
+  hl.push({ k: 'jump', side: tRow, i: tTo, d: 0 });
+  if (B && !B.dying) {
+    cancelChan(B);
+    if (!bkbOn(B)) B.stun = Math.max(B.stun || 0, S.side === tRow ? 2 : 1);
+    fxNote(B, 'stun', c, false, 'Aturdido por Telekinesis: no puede moverse, atacar, usar habilidades ni objetos hasta el final de su próximo turno.', H.name);
+    msg += ' ' + B.name + ' ocupa su lugar y queda aturdido hasta el final del próximo turno.';
+    hl.push({ k: 'hit', side: tRow, i: tFrom, d: 250 });
+  }
+  markDirty();
+  S.hitfx = { n: Date.now(), list: hl.concat(takeExtraFx()) };
+  setStatus(msg);
+  render();
+}
+function resolveFBolt(side, i) {
+  var x = targetCtx(side, i);
+  if (!x || x.c.fx !== 'fbolt') return;
+  var r = reflectCtx(x, side, i); side = r.side; i = r.i;
+  S.tgt = null;
+  dispose(x);
+  var zs = [i], dead = [], hl = [], parts = [], msg = reflTxt(x) + 'Fade Bolt:', exTxt = '';
+  if (RNG() < 0.5) {
+    var ops = [i - 1, i + 1].filter(function (j) { return j >= 0 && j < FOG; });
+    if (ops.length) { var zj = ops[Math.floor(RNG() * ops.length)]; zs.push(zj); exTxt = ' El rayo salta a la casilla ' + (zj + 1) + ' (50%).'; }
+  }
+  zs.forEach(function (z, q) {
+    var V = S[side][z];
+    if (!V || V.dying) return;
+    var d = magicDmg(2 + (x.H.amp || 0), V);
+    V.hp -= d;
+    hl.push(q === 0 ? { k: 'bolt', side: x.me, i: S[x.me].indexOf(x.H), toSide: side, toI: z, d: 0, col: 'green' } : { k: 'bolt', side: side, i: zs[0], toSide: side, toI: z, d: 450, col: 'green' });
+    if (V.hp <= 0) { parts.push(V.name + ' recibe ' + d + ' y cae' + applyDeath(side, V, x.me)); dead.push({ side: side, idx: z, h: V }); return; }
+    addMod(V, 'atk', -2, 2, { name: 'Fade Bolt', img: x.c.img, good: false, desc: 'Ataque -2 hasta el final del próximo turno.', by: x.H.name });
+    parts.push(V.name + ' recibe ' + d + ' de daño mágico (le quedan ' + V.hp + ') y pierde 2 de ataque (' + V.atk + ')');
+    hl.push({ k: 'hit', side: side, i: z, d: 320 + q * 450 });
+  });
+  msg += ' 2' + (x.H.amp ? ' + ' + x.H.amp + ' de amplificación' : '') + ' de daño mágico y -2 de ataque hasta el final del próximo turno: ' + (parts.length ? parts.join('; ') : 'no había héroes') + '.' + exTxt;
+  markDirty();
+  setHits(hl, x);
+  setStatus(msg);
+  settleDeaths(dead, x.me, side);
+  render();
+}
+function resolveSSteal(side, i) {
+  var x = targetCtx(side, i);
+  if (!x || x.c.fx !== 'sstealR') return;
+  S.tgt = null;
+  var last = (S.lastSk || {})[side];
+  dispose(x);
+  if (x.T.cs > 0) {
+    S.hitfx = { n: Date.now(), list: [{ k: 'shield', side: side, i: i, d: 0 }] };
+    markDirty();
+    setStatus('¡' + csName(x.T) + '! ' + x.T.name + ' anula Spell Steal: no copias nada.');
+    render();
+    return;
+  }
+  if (!last) { markDirty(); setStatus('Spell Steal: no hay ninguna habilidad que copiar.'); render(); return; }
+  var cp = {};
+  for (var q in last) cp[q] = last[q];
+  delete cp.wait; delete cp.used; delete cp.fading; delete cp.hidden;
+  cp.id = 'steal-' + Date.now() + '-' + Math.floor(RNG() * 1e6);
+  cp.hid = x.H.id; cp.owner = x.H.name; cp.h = x.H.h;
+  cp.stolen = true; cp.stolenT = 2;
+  if (cp.ult) { cp.ult = false; cp.wasUlt = true; }
+  x.k.hand.push(cp);
+  markDirty();
+  S.hitfx = { n: Date.now(), list: [{ k: 'bolt', side: side, i: i, toSide: x.me, toI: S[x.me].indexOf(x.H), d: 0, col: 'green' }, { k: 'jump', side: x.me, i: S[x.me].indexOf(x.H), d: 300 }] };
+  setStatus('Spell Steal: ' + x.H.name + ' copia ' + cp.name + ' de ' + TEAM[side] + ' y la tiene en la mano. Úsala hasta el final de tu próximo turno (cuenta a ' + x.H.name + ' como el héroe necesario' + (cp.wasUlt ? '; no cuenta como definitiva usada y no se puede usar desde el FOG' : '') + '). Al usarla, o al acabar ese plazo, desaparece.');
   render();
 }
 
@@ -4933,7 +5098,7 @@ function useSkill(n) {
       render();
       return;
     }
-    if ((c.fx === 'fsoul' || c.fx === 'mstrike' || c.fx === 'bdance' || c.fx === 'cskin' || c.fx === 'rot' || c.fx === 'quas' || c.fx === 'wex' || c.fx === 'exort') && (H.passives || []).some(function (q) { return q.fx === c.fx; })) {
+    if ((c.fx === 'fsoul' || c.fx === 'mstrike' || c.fx === 'bdance' || c.fx === 'cskin' || c.fx === 'rot' || c.fx === 'asup' || c.fx === 'quas' || c.fx === 'wex' || c.fx === 'exort') && (H.passives || []).some(function (q) { return q.fx === c.fx; })) {
       setStatus(c.owner + ' ya tiene ' + c.name + ' equipada. La carta se queda en tu mano.');
       render();
       return;
@@ -5019,7 +5184,10 @@ function useSkill(n) {
       resolveZone(foeI, zl);
       return;
     }
-    if (c.fx === 'manadrain' || c.fx === 'hunger' || c.fx === 'cull' || c.fx === 'hex' || c.fx === 'spike' || c.fx === 'finger' || c.fx === 'void' || c.fx === 'hellfire' || c.fx === 'breathe' || c.fx === 'frostblast' || c.fx === 'fshield' || c.fx === 'gaze' || c.fx === 'chain' || c.fx === 'dtail' || c.fx === 'larmor' || c.fx === 'gust' || c.fx === 'cask' || c.fx === 'maledict' || c.fx === 'dagger' || c.fx === 'cnova' || c.fx === 'fbite' || c.fx === 'dslave' || c.fx === 'lsa' || c.fx === 'laguna' || c.fx === 'omni' || c.fx === 'vstrike' || c.fx === 'ntox' || c.fx === 'grasp' || c.fx === 'csnap' || c.fx === 'emp' || c.fx === 'dblast' || c.fx === 'sstrike' || c.fx === 'tornado' || c.fx === 'cmeteor' || c.fx === 'icewall' || c.fx === 'alac' || c.fx === 'forge' || c.fx === 'dward' || c.fx === 'dismember' || c.fx === 'hook') { startManaDrain(n, c); return; }
+    if (c.fx === 'manadrain' || c.fx === 'hunger' || c.fx === 'cull' || c.fx === 'hex' || c.fx === 'spike' || c.fx === 'finger' || c.fx === 'void' || c.fx === 'hellfire' || c.fx === 'breathe' || c.fx === 'frostblast' || c.fx === 'fshield' || c.fx === 'gaze' || c.fx === 'chain' || c.fx === 'dtail' || c.fx === 'larmor' || c.fx === 'gust' || c.fx === 'cask' || c.fx === 'maledict' || c.fx === 'dagger' || c.fx === 'cnova' || c.fx === 'fbite' || c.fx === 'dslave' || c.fx === 'lsa' || c.fx === 'laguna' || c.fx === 'omni' || c.fx === 'vstrike' || c.fx === 'ntox' || c.fx === 'grasp' || c.fx === 'csnap' || c.fx === 'emp' || c.fx === 'dblast' || c.fx === 'sstrike' || c.fx === 'tornado' || c.fx === 'cmeteor' || c.fx === 'icewall' || c.fx === 'alac' || c.fx === 'forge' || c.fx === 'dward' || c.fx === 'dismember' || c.fx === 'hook' || c.fx === 'tele' || c.fx === 'fbolt' || c.fx === 'sstealR') {
+      if (c.fx === 'sstealR' && !stealable(vs() === 'you' ? 'rival' : 'you')) { setStatus('Spell Steal: el rival todavía no ha usado ninguna habilidad activa o canalizada en esta Team Fight. La carta se queda en tu mano.'); render(); return; }
+      startManaDrain(n, c); return;
+    }
     if ((c.fx === 'grasp' || c.fx === 'overgrowth' || c.fx === 'bfury') && S[vs()].indexOf(H) >= FOG) {
       setStatus(skillName(c) + ' afecta a las casillas de enfrente y ' + H.name + ' está en el FOG. La carta se queda en tu mano.');
       render();
@@ -5268,6 +5436,14 @@ function useSkill(n) {
     render();
     return;
   }
+  if (c.fx === 'asup') {
+    H.passives = (H.passives || []).concat([c]);
+    addMod(H, 'amp', 2, 99, { name: 'Arcane Supremacy', img: c.img, good: true, desc: '+2 de amplificación mágica mientras Rubick siga en pie.', by: H.name });
+    markDirty();
+    setStatus(c.owner + ' activa Arcane Supremacy: +2 de amplificación mágica (ahora ' + H.amp + '). La carta queda equipada hasta que caiga.');
+    render();
+    return;
+  }
   if (c.fx === 'fsoul' || c.fx === 'mstrike' || c.fx === 'bdance' || c.fx === 'cskin') {
     H.passives = (H.passives || []).concat([c]);
     if (c.fx === 'cskin') addMod(H, 'mr', 1, 99, { name: 'Corrosive Skin', img: c.img, good: true, desc: '+1 de resistencia mágica mientras Viper siga en pie.', by: H.name });
@@ -5378,7 +5554,9 @@ function useSkill(n) {
     return;
   }
   if (c.fx === 'form') {
+    var oldArt = H.art || HERO_ART[H.id], dfi = S[vs()].indexOf(H);
     H.form = 'dragon'; H.art = c.img;
+    S.hitfx = { n: Date.now(), list: [{ k: 'burn', side: vs(), i: dfi, from: oldArt, d: 0 }] };
     if (!H.dragonHp) { H.dragonHp = 2; H.max += 2; H.hp += 2; }
     addMod(H, 'atk', 2, 5, { name: 'Elder Dragon Form', img: c.img, good: true, desc: 'Forma de dragón: +2 de ataque y +2 de vida. Dura hasta el final de tu segundo turno después de activarla, igual que God\'s Strength, o hasta que muera.', by: H.name });
     markDirty();
@@ -6011,6 +6189,7 @@ function endTurn() {
   if (LAN && animPending()) { setStatus('Espera a que termine la animación para terminar el turno.'); return; }
   markDirty();
   S.tgt = null;
+  (function () { var kk = S.skills && S.skills[S.side]; if (kk && kk.hand) kk.hand = kk.hand.filter(function (q) { if (!q.stolen) return true; q.stolenT = (q.stolenT || 1) - 1; return q.stolenT > 0; }); })();
   var prepMsg = '';
   if (S.turn === 1) {
     prepMsg = prepForfeit(S.side);
@@ -6654,7 +6833,7 @@ function nextFight() {
   resetSkills();
   S.discard = { you: 0, rival: 0 };
   S.fallen = { you: [], rival: [] };
-  S.revive = []; S.reinc = {}; clearFieldFx(); S.ults = { you: [], rival: [] }; S.ultTurn = { you: 0, rival: 0 };
+  S.revive = []; S.reinc = {}; clearFieldFx(); S.lastSk = { you: null, rival: null }; S.ults = { you: [], rival: [] }; S.ultTurn = { you: 0, rival: 0 };
   S.pending = null; S.tgt = null;
   S.sel = null; S.att = null; S.open = null; S.item = null; S.attacked = false; S.turn = 1;
   S.side = S.loser; S.first = S.loser;
@@ -7017,7 +7196,7 @@ function rotUse(hid) {
   H.rotn = 2; H.rotk = invKey();
   cancelChan(H); breakInv(H);
   S.fx = { n: Date.now(), card: pc, side: vs() };
-  fxNote(H, 'rotn', pc, true, 'Rot activa: al final de cada turno inflige 2 de daño mágico a los héroes de las 3 casillas adyacentes, hasta el inicio del próximo turno de ' + TEAM[vs()] + '.', H.name);
+  fxNote(H, 'rotn', pc, true, 'Rot activa: al final de cada turno inflige 2 de daño mágico a ' + H.name + ' y a los héroes enemigos de las 3 casillas adyacentes, hasta el inicio del próximo turno de ' + TEAM[vs()] + '.', H.name);
   markDirty();
   setStatus('Rot: ' + H.name + ' activa su aura. Al final de este turno y del siguiente inflige 2 de daño mágico a los héroes de las 3 casillas adyacentes, hasta el inicio de tu próximo turno. Rot sigue equipada y se puede volver a activar 1 vez por turno.');
   render();
@@ -7906,9 +8085,15 @@ function aiShop() {
   var heroes = aiHeroes('rival');
   if (!heroes.length) return 0;
   var bag = S.bag.rival;
+  /* Rubick siempre lleva Boots (para poder moverse al FOG y volver) */
+  var rbk = heroes.filter(function (h) { return h.id === 'rubick'; })[0];
+  if (rbk && !hasItem(rbk, 'boots')) {
+    if (!(bag.boots > 0) && !ownsItem('rival', 'boots') && S.gold.rival >= itemCost('rival', 'boots')) { buy('boots'); if (bag.boots > 0) return 800; }
+    if (bag.boots > 0 && !rbk.items.length) { S.item = 'boots'; equipItem('rival', S.rival.indexOf(rbk)); S.item = null; return 800; }
+  }
   /* 2ª Team Fight: vende los objetos de tier 1 (recupera lo que costaron) si con ese oro puede comprar tier 2 */
   if (S.fight === 2 && S.aiSell !== 2) {
-    var tier1 = Object.keys(bag).filter(function (id) { return bag[id] > 0 && aiTier(id) === 1; });
+    var tier1 = Object.keys(bag).filter(function (id) { return id !== 'boots' && bag[id] > 0 && aiTier(id) === 1; });
     var refund = 0;
     tier1.forEach(function (id) { refund += paidPrice('rival', id) * bag[id]; });
     if (tier1.length && aiTier2Buys(S.gold.rival + refund).length) {
@@ -7994,7 +8179,7 @@ function aiShop() {
 
 /* Orden de uso: pasivas y mejoras, control, daño, y al final lo que prepara el ataque */
 var AI_CAT = {
-  helix: 1, manabreak: 1, cleave: 1, immat: 1, coup: 1, wyrm: 1, reinc: 1, fsoul: 1, bguard: 2, mstrike: 1, bdance: 1, cskin: 1, pattack: 2, farrows: 2, leech: 2, mark: 1, gust: 4, mshot: 8, hward: 2, bfury: 3, ntox: 6, omni: 8, vstrike: 8,
+  asup: 1, fbolt: 6, helix: 1, manabreak: 1, cleave: 1, immat: 1, coup: 1, wyrm: 1, reinc: 1, fsoul: 1, bguard: 2, mstrike: 1, bdance: 1, cskin: 1, pattack: 2, farrows: 2, leech: 2, mark: 1, gust: 4, mshot: 8, hward: 2, bfury: 3, ntox: 6, omni: 8, vstrike: 8,
   counter: 2, vrest: 2, warcry: 2, gstr: 2, form: 2, larmor: 3, fshield: 3,
   hex: 4, spike: 4, dtail: 4, hellfire: 4, gaze: 4, cask: 4, manadrain: 5, hook: 5, mshield: 2, rot: 1, dismember: 8,
   hunger: 6, maledict: 6, frostblast: 6, grasp: 6, overgrowth: 6, pstrike: 7,
@@ -8036,7 +8221,7 @@ function aiCast(n) {
 }
 
 var AI_STUN = { dismember: 1, gust: 1, lsa: 1, hex: 1, spike: 1, dtail: 1, hellfire: 1, cask: 1, gaze: 1, fbite: 1, scythe: 1, orchid: 1 };
-var AI_DMG = { omni: 4, vstrike: 2, dslave: 2, laguna: 3, cnova: 1, fbite: 1, finger: 3, chain: 2, frostblast: 1, dagger: 3, breathe: 1, cull: 3, void: 1, hunger: 2, maledict: 1 };
+var AI_DMG = { fbolt: 2, omni: 4, vstrike: 2, dslave: 2, laguna: 3, cnova: 1, fbite: 1, finger: 3, chain: 2, frostblast: 1, dagger: 3, breathe: 1, cull: 3, void: 1, hunger: 2, maledict: 1 };
 
 /* Daño real de una habilidad sobre un objetivo (amplificación del lanzador y resistencia del objetivo) */
 function aiSpellDmg(fx, caster, T) {
@@ -8117,7 +8302,7 @@ function aiPick(t, cand) {
   }
   if (fx === 'cnova') {
     var hAt = function (j) { return j >= 0 && j < FOG && S.you[j] && !S.you[j].dying ? 1 : 0; };
-    if (t.first) {
+    if (false && t.first) {
       var f3 = t.first.i, nb3 = [f3 - 1, f3 + 1].filter(function (j) { return j >= 0 && j < FOG; });
       nb3.sort(function (a, b) { return hAt(b) - hAt(a); });
       return { side: 'you', i: nb3[0] };
