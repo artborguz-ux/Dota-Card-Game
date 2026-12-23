@@ -36,6 +36,7 @@ function cleanName(v) { return String(v || '').replace(/[\u0000-\u001f<>&"']/g, 
 function namesOf(R) { return { you: R.players.you.name || '', rival: R.players.rival.name || '' }; }
 function sendNames(R) { const all = [R.players.you.res, R.players.rival.res].concat(Array.from(R.specs.values())); all.forEach((r) => { if (r) { try { sse(r, 'names', namesOf(R)); } catch (e) {} } }); }
 function cleanRoomName(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); }
+const SND_KEYS = new Set(['ow', 'oy', 'money', 'shrapnel', 'ai', 'next', 'vasilisa', 'wait']);
 function roomFor(name, create) {
   const key = cleanRoomName(name);
   let R = rooms.get(key);
@@ -170,9 +171,18 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const msg = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-        const text = String(msg.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+        let text = String(msg.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
         if (!text) { res.writeHead(400); res.end(); return; }
         const now = Date.now();
+        if (text.charCodeAt(0) === 1) {
+          /* sonido rápido: solo jugadores, de la lista permitida y 1 cada 5 segundos */
+          const sk = text.slice(5);
+          if (!role || text.slice(1, 5) !== 'snd:' || !SND_KEYS.has(sk)) { res.writeHead(403); res.end(); return; }
+          R.lastSnd = R.lastSnd || {};
+          if (now - (R.lastSnd[role] || 0) < 5000) { res.writeHead(429); res.end(); return; }
+          R.lastSnd[role] = now;
+          text = '\u0001snd:' + sk;
+        }
         if (now - R.lastChat < 150) { res.writeHead(429); res.end(); return; }
         R.lastChat = now;
         const nm = role ? players[role].name : (R.specNames.get(cid) || '');
