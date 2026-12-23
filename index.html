@@ -1,4 +1,6 @@
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="es">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dota Card Game</title>
 <meta name="author" content="BaxteR">
@@ -255,6 +257,9 @@ body.spec .handwrap, body.spec .itemrow, body.spec #endTurn, body.spec #openShop
 .gametimer { font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--muted, #9aa); margin-right: auto; margin-left: .75rem; }
 .roombox .roomgo { grid-column: 1 / -1; justify-self: end; }
 .mode.sel { border-color: var(--gold); }
+.roomchoice[hidden], .roombox[hidden], .modes[hidden] { display: none; }
+.roomchoice #choiceBack { grid-column: 1 / -1; justify-self: center; }
+.roombtns { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; }
 .roomchoice { display: grid; grid-template-columns: repeat(2, 247px); gap: 12px; justify-content: center; margin-top: 14px; }
 #lobbyPanel .roomchoice .mode { width: 247px; }
 .roombox .rules { grid-column: 1 / -1; margin: 0; font-size: .86rem; overflow-wrap: anywhere; color: #f6e9c6; background: rgba(6, 8, 7, .78); border: 1px solid rgba(185, 138, 60, .5); border-radius: 6px; padding: 8px 10px; text-shadow: 0 1px 2px #000; }
@@ -1369,6 +1374,7 @@ body.lobbyon #chatBtn { display: none !important; }
       <div class="roomchoice" id="roomChoice" hidden>
         <button class="mode" id="roomCreate" type="button"><b>Crear una sala</b></button>
         <button class="mode" id="roomJoin" type="button"><b>Unirse a una sala</b></button>
+        <button class="mode" id="choiceBack" type="button"><b>Atrás</b></button>
       </div>
       <div class="roombox" id="roomBox" hidden>
         <h3 class="roomtitle" id="roomTitle"></h3>
@@ -1378,7 +1384,7 @@ body.lobbyon #chatBtn { display: none !important; }
         <label for="playerName">Team</label>
         <input id="playerName" class="nameinp" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="tu nombre (opcional): así te verán en el chat">
         <p class="rules" id="roomHint"></p>
-        <button type="button" class="mode roomgo" id="roomGo"><b>Entrar</b></button>
+        <div class="roombtns"><button type="button" class="mode" id="roomBack"><b>Atrás</b></button><button type="button" class="mode roomgo" id="roomGo"><b>Entrar</b></button></div>
       </div>
       <p class="byline lobbyby">Inspirado en Dota 2 y adaptado por BaxteR</p>
     </section>
@@ -1513,7 +1519,7 @@ document.body.appendChild = function (n) { return VP.appendChild(n); };
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 })();
 /* Héroes definidos por el autor del juego (tabla de tres tandas de cinco). grp = tanda */
-var GAME_VERSION = '172';
+var GAME_VERSION = '175';
 var COIN_DELAY = (typeof location !== 'undefined' && /[?&]nodelay\b/.test(location.search || '')) ? 0 : 1000;   /* espera tras el último pick antes de lanzar la moneda */
 try { var gvEl = document.getElementById('gameVer'); if (gvEl) gvEl.textContent = 'Beta v.' + GAME_VERSION; } catch (e) {}
 var HEROES = [
@@ -8808,6 +8814,7 @@ function toLobby() {
   AIM = false; LAN = false; ME = null; LOBBY = true; chatSync();
   document.getElementById('lanbar').hidden = true;
   document.getElementById('toLobby').hidden = true;
+  lobbyView('main');
   newGame();
 }
 
@@ -8823,13 +8830,19 @@ document.getElementById('modeAI').addEventListener('click', function () { startM
 /* Jugar online y Modo Espectador abren el formulario con la Sala y el Team (tu nombre); "Entrar" empieza */
 var ROOM_MODE = '';
 var ROOM_KIND = '';   /* create | join | spec */
+/* Vistas del menú: main = 4 botones; choice = Crear / Unirse / Atrás; form = formulario de la sala */
+function lobbyView(v) {
+  document.querySelector('#lobbyPanel .modes').hidden = v !== 'main';
+  document.getElementById('roomChoice').hidden = v !== 'choice';
+  document.getElementById('roomBox').hidden = v !== 'form';
+  if (v === 'main') { ['modeLAN', 'modeSpec', 'roomCreate', 'roomJoin'].forEach(function (i) { document.getElementById(i).classList.remove('sel'); }); }
+}
 function openRoom(kind) {
   if (!LAN_AVAILABLE) return;
   var box = document.getElementById('roomBox'), inp = document.getElementById('roomCode');
   ROOM_KIND = kind;
   ROOM_MODE = kind === 'spec' ? 'spec' : 'lan';
-  box.hidden = false;
-  document.getElementById('roomChoice').hidden = kind === 'spec';
+  lobbyView('form');
   document.getElementById('roomTitle').textContent = kind === 'spec' ? 'Modo Espectador' : (kind === 'create' ? 'Crear una sala' : 'Unirse a una sala');
   document.getElementById('roomGo').innerHTML = '<b>' + (kind === 'spec' ? 'Entrar como espectador' : (kind === 'create' ? 'Crear y entrar' : 'Unirse')) + '</b>';
   document.getElementById('modeLAN').classList.toggle('sel', kind !== 'spec');
@@ -8845,13 +8858,9 @@ function openRoom(kind) {
 }
 var ROOM_QUERY = '';
 /* Jugar online muestra dos opciones: Crear una sala o Unirse a una sala */
-document.getElementById('modeLAN').addEventListener('click', function () {
-  if (!LAN_AVAILABLE) return;
-  document.getElementById('roomChoice').hidden = false;
-  document.getElementById('roomBox').hidden = true;
-  document.getElementById('modeLAN').classList.add('sel'); document.getElementById('modeSpec').classList.remove('sel');
-  document.getElementById('roomCreate').classList.remove('sel'); document.getElementById('roomJoin').classList.remove('sel');
-});
+document.getElementById('modeLAN').addEventListener('click', function () { if (LAN_AVAILABLE) lobbyView('choice'); });
+document.getElementById('choiceBack').addEventListener('click', function () { lobbyView('main'); });
+document.getElementById('roomBack').addEventListener('click', function () { lobbyView(ROOM_KIND === 'spec' ? 'main' : 'choice'); });
 document.getElementById('roomCreate').addEventListener('click', function () { openRoom('create'); });
 document.getElementById('roomJoin').addEventListener('click', function () { openRoom('join'); });
 document.getElementById('modeSpec').addEventListener('click', function () { openRoom('spec'); });
@@ -9674,12 +9683,78 @@ function menuStep(n, t) {
   if (st % 4 === 0) menuPluck(ch[(st / 4 + bar) % 3] * 2, t, 0.045);                  /* arpa */
   if (bar === 7 && st === 12) bgmNoise(t, 0.12, sd * 4, 'bandpass', 2600);             /* subida hacia el inicio del bucle */
 }
+
+/* Música de la Team Fight (estilo duelo de cartas): rock/electrónica rápida en Mi menor, batería, bajo en corcheas, guitarra distorsionada, melodía heroica y arpegio */
+var FIGHT_BPM = 144;
+var FIGHT_ROOT = [82.41, 65.41, 98, 73.42, 82.41, 65.41, 73.42, 61.74];
+var FIGHT_GTR = [[164.81, 246.94, 329.63], [130.81, 196, 261.63], [196, 293.66, 392], [146.83, 220, 293.66], [164.81, 246.94, 329.63], [130.81, 196, 261.63], [146.83, 220, 293.66], [123.47, 185, 246.94]];
+var FIGHT_ARP = [[329.63, 392, 493.88, 659.25], [261.63, 329.63, 392, 523.25], [392, 493.88, 587.33, 783.99], [293.66, 369.99, 440, 587.33], [329.63, 392, 493.88, 659.25], [261.63, 329.63, 392, 523.25], [293.66, 369.99, 440, 587.33], [246.94, 311.13, 369.99, 493.88]];
+var FIGHT_MEL = [
+  [[0, 659.25, 4], [4, 587.33, 2], [6, 493.88, 2], [8, 587.33, 4], [12, 493.88, 4]],
+  [[0, 523.25, 4], [4, 493.88, 2], [6, 392, 2], [8, 493.88, 4], [12, 523.25, 4]],
+  [[0, 587.33, 4], [4, 493.88, 2], [6, 587.33, 2], [8, 783.99, 6], [14, 659.25, 2]],
+  [[0, 587.33, 6], [6, 493.88, 2], [8, 440, 4], [12, 369.99, 4]],
+  [[0, 659.25, 3], [3, 783.99, 1], [4, 659.25, 4], [8, 587.33, 4], [12, 659.25, 4]],
+  [[0, 783.99, 4], [4, 659.25, 4], [8, 523.25, 4], [12, 659.25, 4]],
+  [[0, 587.33, 4], [4, 587.33, 2], [6, 659.25, 2], [8, 739.99, 4], [12, 587.33, 4]],
+  [[0, 493.88, 4], [4, 622.25, 4], [8, 739.99, 4], [12, 622.25, 4]]];
+function fightGtrNode() {
+  if (BGM.gtr) return BGM.gtr;
+  var ws = BGM.ctx.createWaveShaper(), k = 60, n = 1024, c = new Float32Array(n), i, x;
+  for (i = 0; i < n; i++) { x = i * 2 / n - 1; c[i] = (3 + k) * x * 20 * (Math.PI / 180) / (Math.PI + k * Math.abs(x)); }
+  ws.curve = c; ws.oversample = '2x';
+  var lp = BGM.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+  var g = BGM.ctx.createGain(); g.gain.value = 0.5;
+  ws.connect(lp); lp.connect(g); g.connect(BGM.bus);
+  return (BGM.gtr = ws);
+}
+function fightGtr(f, t, d, v) {
+  var o = BGM.ctx.createOscillator(), o2 = BGM.ctx.createOscillator(), g = BGM.ctx.createGain();
+  o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = f; o2.frequency.value = f; o2.detune.value = 8;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.setValueAtTime(v, t + Math.max(0.01, d - 0.03)); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.04);
+  o.connect(g); o2.connect(g); g.connect(fightGtrNode()); o.start(t); o2.start(t); o.stop(t + d + 0.1); o2.stop(t + d + 0.1);
+}
+function fightLead(f, t, d, v) {
+  [0, 9].forEach(function (dt, i) {
+    var o = BGM.ctx.createOscillator(), g = BGM.ctx.createGain(), lp = BGM.ctx.createBiquadFilter();
+    o.type = i ? 'square' : 'sawtooth'; o.frequency.value = f; o.detune.value = dt; lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(1800, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * (i ? 0.6 : 1), t + 0.01); g.gain.setValueAtTime(v * (i ? 0.6 : 1), t + Math.max(0.02, d * 0.8)); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.05);
+    o.connect(lp); lp.connect(g); g.connect(BGM.bus); o.start(t); o.stop(t + d + 0.1);
+  });
+}
+function fightArp(f, t, v) {
+  var o = BGM.ctx.createOscillator(), g = BGM.ctx.createGain();
+  o.type = 'triangle'; o.frequency.value = f * 2; bgmEnv(g, t, 0.004, v, 0.11); o.connect(g); g.connect(BGM.bus); o.start(t); o.stop(t + 0.2);
+}
+function fightStep(n, t) {
+  var st = n % 16, bar = Math.floor(n / 16) % 8, sd = 60 / FIGHT_BPM / 4, g3 = FIGHT_GTR[bar];
+  /* batería */
+  if (st === 0 || st === 8 || (st === 3 && bar % 2) || st === 10 || (st === 14 && bar % 4 === 3)) bgmKick(t, st === 0 ? 1 : 0.8);
+  if (st === 4 || st === 12) { bgmNoise(t, 0.4, 0.17, 'bandpass', 2200); bgmTom(t, 0.22, 150); }
+  if (bar % 4 === 3 && st >= 12) bgmNoise(t, 0.22, 0.08, 'bandpass', 2600);                         /* redoble antes de cambiar */
+  if (st % 2 === 0) bgmNoise(t, st % 4 === 0 ? 0.09 : 0.06, 0.04, 'highpass', 8000);
+  if (st % 4 === 2) bgmNoise(t, 0.07, 0.11, 'highpass', 6500);
+  if (st === 0 && bar % 4 === 0) bgmNoise(t, 0.2, 1.4, 'highpass', 5000);                            /* platillo */
+  /* bajo en corcheas */
+  if (st % 2 === 0) bgmBass(FIGHT_ROOT[bar] * (st === 14 && bar % 2 ? 1.5 : 1), t, sd * 1.7, st % 8 === 0 ? 0.34 : 0.26);
+  /* guitarra: acordes de potencia, sostenidos en 0 y 8, apagados en el resto */
+  var sus = st === 0 || st === 8;
+  if (sus || st % 2 === 0) g3.forEach(function (f) { fightGtr(f, t, sus ? sd * 6 : sd * 1.1, sus ? 0.07 : 0.05); });
+  /* melodía */
+  FIGHT_MEL[bar].forEach(function (m) { if (m[0] === st) fightLead(m[1], t, sd * m[2] * 0.92, 0.055); });
+  /* arpegio de fondo en semicorcheas */
+  fightArp(FIGHT_ARP[bar][st % 4], t, 0.03);
+}
+function bgmModeNow() {
+  if (LOBBY) return 'menu';
+  return (typeof S !== 'undefined' && S && (S.phase === 'play' || S.phase === 'anim')) ? 'fight' : 'tense';
+}
 function bgmSched() {
   if (!BGM.ctx) return;
-  var menuMode = !!LOBBY;
-  if (BGM.menuMode !== menuMode) { BGM.menuMode = menuMode; BGM.n = 0; BGM.next = BGM.ctx.currentTime + 0.1; }
-  var sd = 60 / (menuMode ? MENU_BPM : BGM_BPM) / 4;
-  while (BGM.next < BGM.ctx.currentTime + 0.35) { if (menuMode) menuStep(BGM.n, BGM.next); else bgmStep(BGM.n, BGM.next); BGM.next += sd; BGM.n++; }
+  var mode = bgmModeNow();
+  if (BGM.mode !== mode) { BGM.mode = mode; BGM.n = 0; BGM.next = BGM.ctx.currentTime + 0.1; }
+  var sd = 60 / (mode === 'menu' ? MENU_BPM : (mode === 'fight' ? FIGHT_BPM : BGM_BPM)) / 4;
+  while (BGM.next < BGM.ctx.currentTime + 0.35) { if (mode === 'menu') menuStep(BGM.n, BGM.next); else if (mode === 'fight') fightStep(BGM.n, BGM.next); else bgmStep(BGM.n, BGM.next); BGM.next += sd; BGM.n++; }
 }
 function bgmApply() {
   if (BGM.master && BGM.ctx) BGM.master.gain.setTargetAtTime(BGM.muted ? 0 : 0.32, BGM.ctx.currentTime, 0.15);
