@@ -1,0 +1,13 @@
+DOTA CARD GAME - programa independiente (modo solo)
+
+Windows : doble clic en "Dota Card Game.exe"
+Mac     : "Dota Card Game (Mac Apple Silicon)" o "(Mac Intel)" segun tu Mac (abrir desde Terminal: chmod +x y ./nombre; si macOS lo bloquea, clic derecho > Abrir)
+Linux   : "Dota Card Game (Linux)"
+
+Se abre en su propia ventana, sin barra de direcciones ni pestanas, y se cierra solo al cerrar la ventana.
+Necesita Microsoft Edge o Google Chrome instalado (Edge ya viene con Windows 10/11). Si no los encuentra, usa tu navegador predeterminado.
+Incluye el juego online: el programa se conecta solo al servidor https://dota-card-game.onrender.com (hace falta internet; el servidor gratuito puede tardar hasta 1 minuto en despertar la primera vez). Jugar solo, el tutorial y el modo local funcionan sin internet.
+Para usar otro servidor, define la variable de entorno DOTA_SERVER con su direccion.
+Puedes dejar el .exe junto a las carpetas heroes, habilidades, tienda, moneda y fondos para que cargue las imagenes sueltas; las principales ya van incluidas.
+
+Actualizaciones automaticas: al abrirse, el programa consulta el servidor; si hay una version mas nueva del juego, la descarga sola (se guarda en tu carpeta de cache) y muestra un aviso 'Hay una nueva versión del juego, pulsa aquí para actualizar'. No hace falta volver a descargar el programa para recibir nuevas versiones del juego.
