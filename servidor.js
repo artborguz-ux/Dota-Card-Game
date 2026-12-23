@@ -15,7 +15,7 @@ const ROOT = __dirname;
 const MIME = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.ico': 'image/x-icon' };
 
 const MAX_ROOMS = 300;
-const ROOM_IDLE_MS = 60 * 60 * 1000;   /* una sala vacía se borra tras 1 hora sin actividad */
+const ROOM_IDLE_MS = 60 * 1000;   /* una sala sin jugadores (ni espectadores) se borra tras 1 minuto */
 const rooms = new Map();
 
 /* Una sala = una partida: dos asientos, espectadores, el último estado, su versión y el chat */
@@ -36,10 +36,11 @@ function cleanName(v) { return String(v || '').replace(/[\u0000-\u001f<>&"']/g, 
 function namesOf(R) { return { you: R.players.you.name || '', rival: R.players.rival.name || '' }; }
 function sendNames(R) { const all = [R.players.you.res, R.players.rival.res].concat(Array.from(R.specs.values())); all.forEach((r) => { if (r) { try { sse(r, 'names', namesOf(R)); } catch (e) {} } }); }
 function cleanRoomName(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); }
-function roomFor(name) {
+function roomFor(name, create) {
   const key = cleanRoomName(name);
   let R = rooms.get(key);
   if (!R) {
+    if (create === false) return null;
     if (rooms.size >= MAX_ROOMS) return null;
     R = newRoom(); rooms.set(key, R);
   }
@@ -50,9 +51,11 @@ setInterval(() => {
   const now = Date.now();
   rooms.forEach((R, k) => {
     const empty = !R.players.you.res && !R.players.rival.res && R.specs.size === 0;
-    if (empty && now - R.seen > ROOM_IDLE_MS) rooms.delete(k);
+    if (!empty) { R.emptySince = 0; return; }
+    if (!R.emptySince) { R.emptySince = now; return; }
+    if (now - R.emptySince >= ROOM_IDLE_MS) rooms.delete(k);
   });
-}, 10 * 60 * 1000).unref();
+}, 5 * 1000).unref();
 
 function lanUrls() {
   const out = [];
@@ -92,6 +95,14 @@ const server = http.createServer((req, res) => {
 
   if (url.pathname === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); return; }
 
+  if (url.pathname === '/roomcheck') {
+    /* ¿existe la sala? (para "Unirse a una sala"): no la crea */
+    const RC = rooms.get(cleanRoomName(url.searchParams.get('sala')));
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ exists: !!RC, players: RC ? (RC.players.you.res ? 1 : 0) + (RC.players.rival.res ? 1 : 0) : 0 }));
+    return;
+  }
+
   if (url.pathname === '/delete' && req.method === 'POST') {
     /* Eliminar sala: cualquier jugador o espectador de la sala la cierra para todos */
     const key = cleanRoomName(url.searchParams.get('sala'));
@@ -109,8 +120,8 @@ const server = http.createServer((req, res) => {
 
   let R = null, players = null, specs = null;
   if (url.pathname === '/events' || url.pathname === '/chat' || url.pathname === '/send') {
-    R = roomFor(url.searchParams.get('sala'));
-    if (!R) { res.writeHead(503); res.end('Hay demasiadas salas abiertas, prueba más tarde.'); return; }
+    R = roomFor(url.searchParams.get('sala'), url.pathname === '/events');
+    if (!R) { res.writeHead(url.pathname === '/events' ? 503 : 404); res.end('Hay demasiadas salas abiertas, prueba más tarde.'); return; }
     players = R.players; specs = R.specs;
   }
 

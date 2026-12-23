@@ -255,6 +255,8 @@ body.spec .handwrap, body.spec .itemrow, body.spec #endTurn, body.spec #openShop
 .gametimer { font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--muted, #9aa); margin-right: auto; margin-left: .75rem; }
 .roombox .roomgo { grid-column: 1 / -1; justify-self: end; }
 .mode.sel { border-color: var(--gold); }
+.roomchoice { display: grid; grid-template-columns: repeat(2, 247px); gap: 12px; justify-content: center; margin-top: 14px; }
+#lobbyPanel .roomchoice .mode { width: 247px; }
 .roombox .rules { grid-column: 1 / -1; margin: 0; font-size: .86rem; overflow-wrap: anywhere; color: #f6e9c6; background: rgba(6, 8, 7, .78); border: 1px solid rgba(185, 138, 60, .5); border-radius: 6px; padding: 8px 10px; text-shadow: 0 1px 2px #000; }
 .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .mode { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; padding: 16px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); cursor: pointer; font: inherit; }
@@ -1364,6 +1366,10 @@ body.lobbyon #chatBtn { display: none !important; }
         <button class="mode" id="modeSpec" type="button"><b>Modo Espectador</b></button>
         <button class="mode" id="modeHow" type="button"><b>Tutorial</b></button>
       </div>
+      <div class="roomchoice" id="roomChoice" hidden>
+        <button class="mode" id="roomCreate" type="button"><b>Crear una sala</b></button>
+        <button class="mode" id="roomJoin" type="button"><b>Unirse a una sala</b></button>
+      </div>
       <div class="roombox" id="roomBox" hidden>
         <h3 class="roomtitle" id="roomTitle"></h3>
         <label for="roomCode">Sala</label>
@@ -1507,7 +1513,7 @@ document.body.appendChild = function (n) { return VP.appendChild(n); };
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 })();
 /* Héroes definidos por el autor del juego (tabla de tres tandas de cinco). grp = tanda */
-var GAME_VERSION = '171';
+var GAME_VERSION = '172';
 var COIN_DELAY = (typeof location !== 'undefined' && /[?&]nodelay\b/.test(location.search || '')) ? 0 : 1000;   /* espera tras el último pick antes de lanzar la moneda */
 try { var gvEl = document.getElementById('gameVer'); if (gvEl) gvEl.textContent = 'Beta v.' + GAME_VERSION; } catch (e) {}
 var HEROES = [
@@ -8816,20 +8822,51 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d
 document.getElementById('modeAI').addEventListener('click', function () { startMode('ai'); });
 /* Jugar online y Modo Espectador abren el formulario con la Sala y el Team (tu nombre); "Entrar" empieza */
 var ROOM_MODE = '';
-function openRoom(mode) {
+var ROOM_KIND = '';   /* create | join | spec */
+function openRoom(kind) {
   if (!LAN_AVAILABLE) return;
-  var box = document.getElementById('roomBox');
-  ROOM_MODE = mode;
+  var box = document.getElementById('roomBox'), inp = document.getElementById('roomCode');
+  ROOM_KIND = kind;
+  ROOM_MODE = kind === 'spec' ? 'spec' : 'lan';
   box.hidden = false;
-  document.getElementById('roomTitle').textContent = mode === 'spec' ? 'Modo Espectador' : 'Jugar online';
-  document.getElementById('roomGo').innerHTML = '<b>' + (mode === 'spec' ? 'Entrar como espectador' : 'Entrar a la sala') + '</b>';
-  document.getElementById('modeLAN').classList.toggle('sel', mode !== 'spec');
-  document.getElementById('modeSpec').classList.toggle('sel', mode === 'spec');
-  document.getElementById('roomCode').focus();
+  document.getElementById('roomChoice').hidden = kind === 'spec';
+  document.getElementById('roomTitle').textContent = kind === 'spec' ? 'Modo Espectador' : (kind === 'create' ? 'Crear una sala' : 'Unirse a una sala');
+  document.getElementById('roomGo').innerHTML = '<b>' + (kind === 'spec' ? 'Entrar como espectador' : (kind === 'create' ? 'Crear y entrar' : 'Unirse')) + '</b>';
+  document.getElementById('modeLAN').classList.toggle('sel', kind !== 'spec');
+  document.getElementById('modeSpec').classList.toggle('sel', kind === 'spec');
+  document.getElementById('roomCreate').classList.toggle('sel', kind === 'create');
+  document.getElementById('roomJoin').classList.toggle('sel', kind === 'join');
+  if (kind === 'create') inp.value = randomRoom();
+  else if (ROOM_QUERY && !inp.dataset.q) { inp.value = ROOM_QUERY; inp.dataset.q = '1'; }
+  else if (kind === 'join' && inp.dataset.gen !== '0') { inp.value = ''; }
+  if (kind !== 'create') inp.dataset.gen = '0';
+  inp.dispatchEvent(new Event('input'));
+  inp.focus();
 }
-document.getElementById('modeLAN').addEventListener('click', function () { openRoom('lan'); });
+var ROOM_QUERY = '';
+/* Jugar online muestra dos opciones: Crear una sala o Unirse a una sala */
+document.getElementById('modeLAN').addEventListener('click', function () {
+  if (!LAN_AVAILABLE) return;
+  document.getElementById('roomChoice').hidden = false;
+  document.getElementById('roomBox').hidden = true;
+  document.getElementById('modeLAN').classList.add('sel'); document.getElementById('modeSpec').classList.remove('sel');
+  document.getElementById('roomCreate').classList.remove('sel'); document.getElementById('roomJoin').classList.remove('sel');
+});
+document.getElementById('roomCreate').addEventListener('click', function () { openRoom('create'); });
+document.getElementById('roomJoin').addEventListener('click', function () { openRoom('join'); });
 document.getElementById('modeSpec').addEventListener('click', function () { openRoom('spec'); });
-function roomEnter() { if (LAN_AVAILABLE && ROOM_MODE) startMode(ROOM_MODE); }
+function roomEnter() {
+  if (!LAN_AVAILABLE || !ROOM_MODE) return;
+  var hint = document.getElementById('roomHint'), c = cleanRoom(document.getElementById('roomCode').value);
+  if (!c) { hint.textContent = ROOM_KIND === 'create' ? 'Pulsa de nuevo: se generará un código.' : 'Escribe el código de la sala.'; return; }
+  if (ROOM_KIND === 'create') { startMode(ROOM_MODE); return; }
+  /* unirse / espectador: la sala tiene que existir (si el servidor no responde, se intenta entrar igualmente) */
+  var go = document.getElementById('roomGo'); go.disabled = true;
+  var done = function (ok) { go.disabled = false; if (ok) startMode(ROOM_MODE); else hint.textContent = 'No existe ninguna sala con el código "' + c + '". Pídele el código a quien la creó (la sala se cierra si pasa 1 minuto sin jugadores).'; };
+  try {
+    fetch('/roomcheck?sala=' + encodeURIComponent(c), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { exists: true }; }).then(function (d) { done(!d || d.exists !== false); }, function () { done(true); });
+  } catch (e) { done(true); }
+}
 document.getElementById('roomGo').addEventListener('click', roomEnter);
 ['roomCode', 'playerName'].forEach(function (id) { document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); roomEnter(); } }); });
 document.getElementById('modeSpec').disabled = !LAN_AVAILABLE;
@@ -8838,11 +8875,14 @@ document.getElementById('modeSpec').disabled = !LAN_AVAILABLE;
   if (!LAN_AVAILABLE) return;
   var q = '';
   try { q = cleanRoom(new URLSearchParams(location.search).get('sala')); } catch (e) {}
-  inp.value = q || randomRoom();
+  ROOM_QUERY = q;
+  inp.value = q || '';
   function upd() {
     var c = cleanRoom(inp.value);
-    hint.textContent = c ? (ROOM_MODE === 'spec' ? 'Usa el mismo código de sala que los jugadores. Enlace para compartir: ' : 'Tu rival y tú tenéis que usar el mismo código. Enlace para compartir: ') + roomLink(c) : 'Escribe un código de sala: el mismo que use tu rival.';
-    cp.hidden = !c;
+    if (ROOM_KIND === 'create') hint.textContent = c ? 'Tu sala: ' + c + '. Pásale este enlace o código a tu rival: ' + roomLink(c) : 'Se generará un código de sala.';
+    else if (ROOM_KIND === 'spec') hint.textContent = c ? 'Usa el mismo código de sala que los jugadores. Enlace: ' + roomLink(c) : 'Escribe el código de la sala que quieres ver.';
+    else hint.textContent = c ? 'Se buscará la sala "' + c + '". Si nadie entra en 1 minuto, la sala desaparece.' : 'Escribe el código que te dio quien creó la sala.';
+    cp.hidden = ROOM_KIND === 'join' || !c;
   }
   var nm = document.getElementById('playerName');
   try { nm.value = cleanName(localStorage.getItem('dcg-name') || ''); } catch (e) {}
@@ -8854,6 +8894,7 @@ document.getElementById('modeSpec').disabled = !LAN_AVAILABLE;
     try { navigator.clipboard.writeText(link).then(ok, function () { inp.select(); }); } catch (e) { inp.select(); }
   });
   upd();
+  if (q) openRoom('join');
 })();
 document.getElementById('toLobby').addEventListener('click', toLobby);
 document.getElementById('modeLAN').disabled = !LAN_AVAILABLE;
