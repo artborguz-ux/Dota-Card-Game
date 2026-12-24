@@ -36,7 +36,7 @@ function cleanName(v) { return String(v || '').replace(/[\u0000-\u001f<>&"']/g, 
 function namesOf(R) { return { you: R.players.you.name || '', rival: R.players.rival.name || '' }; }
 function sendNames(R) { const all = [R.players.you.res, R.players.rival.res].concat(Array.from(R.specs.values())); all.forEach((r) => { if (r) { try { sse(r, 'names', namesOf(R)); } catch (e) {} } }); }
 function cleanRoomName(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); }
-const SND_KEYS = new Set(['ow', 'oy', 'money', 'shrapnel', 'ai', 'next', 'vasilisa', 'wait']);
+const SND_KEYS = new Set(['ow', 'oy', 'money', 'shrapnel', 'ai', 'next', 'wait', 'gil', 'oidos', 'quien']);
 function roomFor(name, create) {
   const key = cleanRoomName(name);
   let R = rooms.get(key);
